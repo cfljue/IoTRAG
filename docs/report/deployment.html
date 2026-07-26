@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>部署与运行模式 — IoTRAG</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css" id="hljs-theme">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+<style>
+:root {--bg:#fff;--bg2:#f6f8fa;--text:#24292f;--text2:#656d76;--border:#d0d7de;--accent:#0969da;--accent-bg:#ddf4ff;--sidebar-bg:#f6f8fa;--card-bg:#fff;--tag-bg:#ddf4ff;--tag-text:#0969da;--code-bg:#f6f8fa;--success:#1a7f37;--warn:#9a6700;--error:#cf222e;}
+[data-theme="dark"] {--bg:#0d1117;--bg2:#161b22;--text:#c9d1d9;--text2:#8b949e;--border:#30363d;--accent:#58a6ff;--accent-bg:#1f2937;--sidebar-bg:#161b22;--card-bg:#161b22;--tag-bg:#1f2937;--tag-text:#58a6ff;--code-bg:#161b22;--success:#3fb950;--warn:#d2991d;--error:#f85149;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+#sidebar{width:280px;min-width:280px;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:24px 0;overflow-y:auto;position:sticky;top:0;height:100vh}
+#sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+#sidebar .logo h1{font-size:1.25rem;color:var(--accent)}
+#sidebar .logo p{font-size:.8rem;color:var(--text2);margin-top:4px}
+#sidebar nav{padding:0 12px}
+#sidebar nav a{display:block;padding:8px 12px;color:var(--text);text-decoration:none;border-radius:6px;font-size:.9rem;transition:background .15s}
+#sidebar nav a:hover{background:var(--accent-bg)}
+#sidebar nav a.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+#sidebar nav .nav-group{margin-top:12px}
+#sidebar nav .nav-group-title{font-size:.75rem;text-transform:uppercase;color:var(--text2);padding:8px 12px 4px;letter-spacing:.5px}
+#sidebar .theme-toggle{margin:20px;padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);font-size:.85rem}
+#main{flex:1;padding:40px 48px;max-width:960px}
+#main h1{font-size:2rem;border-bottom:2px solid var(--border);padding-bottom:12px;margin-bottom:24px}
+#main h2{font-size:1.5rem;margin:36px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+#main h3{font-size:1.2rem;margin:28px 0 12px;color:var(--text2)}
+#main p{margin:12px 0;color:var(--text2)}
+#main ul,#main ol{margin:8px 0 8px 24px;color:var(--text2)}
+#main li{margin:4px 0}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;margin:16px 0}
+.card h3{margin-top:0;color:var(--text)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;background:var(--tag-bg);color:var(--tag-text);padding:2px 8px;border-radius:12px;font-size:.8rem;margin:2px}
+.mermaid{text-align:center;margin:24px 0}
+.mermaid svg{max-width:100%}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid var(--border);padding:10px 14px;text-align:left;font-size:.9rem}
+th{background:var(--bg2);font-weight:600}
+.footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border);font-size:.8rem;color:var(--text2)}
+@media(max-width:768px){body{flex-direction:column}#sidebar{width:100%;min-width:unset;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}#main{padding:24px}}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo"><h1>IoTRAG</h1><p>可观测、可评估的 IoT Agent 演示系统</p></div>
+  <nav>
+    <a href="index.html">📋 项目总览</a>
+    <div class="nav-group">
+      <div class="nav-group-title">核心报告</div>
+      <a href="data-pipeline.html">🔧 数据预处理链路</a>
+      <a href="architecture.html">🏗️ 项目架构</a>
+      <a href="runtime-flow.html">⚡ 运行时链路</a>
+      <a href="evaluation.html">📊 评估优化 & 数据飞轮</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">参考</div>
+      <a href="tech-stack.html">🛠️ 技术选型</a>
+      <a href="deployment.html" class="active">🚀 部署与运行模式</a>
+    </div>
+  </nav>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓 切换深色模式</button>
+</aside>
+<main id="main">
+
+<h1>🚀 部署与运行模式</h1>
+
+<p>IoTRAG 提供三种运行模式，从零 GPU 快速体验到本地模型全开，按需选择。</p>
+
+<h2>Docker Compose 拓扑</h2>
+
+<div class="mermaid">
+flowchart TB
+  subgraph 外部
+    U["👤 用户浏览器<br/>localhost:5173"]
+    LLM["☁️ DeepSeek API<br/>api.deepseek.com"]
+  end
+
+  subgraph Docker网络
+    FE["🖥️ Vite Dev Server<br/>host 端口 5173<br/><i>非容器化</i>"]
+
+    API["🚪 Backend<br/>FastAPI :8000<br/>iotrag/backend:local"]
+
+    REDIS["🗄️ Redis 8<br/>:6379<br/>会话 + Checkpoint"]
+    ES["🔍 Elasticsearch 8.15<br/>:9200<br/>检索 + 长期记忆"]
+    KAFKA["📨 Kafka 3.9<br/>:29092<br/>反馈事件"]
+    SEED["🌱 Knowledge Seed<br/>一次性导入<br/>12条合成知识"]
+  end
+
+  U -->|SSE| API
+  U -->|静态资源| FE
+  FE -->|proxy /api| API
+  API --> REDIS
+  API --> ES
+  API --> KAFKA
+  API --> LLM
+  SEED -->|幂等导入| ES
+
+  style API fill:#dafbe1,stroke:#1a7f37
+  style ES fill:#faf0ff,stroke:#8250df
+  style REDIS fill:#ddf4ff,stroke:#0969da
+  style KAFKA fill:#fff8c5,stroke:#9a6700
+  style SEED fill:#f0f0f0,stroke:#656d76
+</div>
+
+<h2>三种运行模式对比</h2>
+
+<table>
+  <tr><th></th><th>CPU 快速体验</th><th>NVIDIA GPU 混合检索</th><th>vLLM 结构化生成</th></tr>
+  <tr><td><strong>启动命令</strong></td><td><code>docker compose up -d</code></td><td><code>docker compose -f compose.gpu.yaml --profile runtime up -d</code></td><td><code>叠加 -f compose.vllm.yaml --profile structured-local</code></td></tr>
+  <tr><td><strong>检索方式</strong></td><td>BM25 only</td><td>BM25 + BGE-M3 Vector + Qwen3-Reranker</td><td>BM25 + BGE-M3 + Qwen3-Reranker</td></tr>
+  <tr><td><strong>LLM 生成</strong></td><td>DeepSeek API</td><td>DeepSeek API</td><td>DeepSeek API + 本地 vLLM 结构化</td></tr>
+  <tr><td><strong>IoTDA</strong></td><td>Mock</td><td>Mock</td><td>Mock</td></tr>
+  <tr><td><strong>本地模型</strong></td><td>无</td><td>BGE-M3 + Qwen3-Reranker</td><td>BGE-M3 + Qwen3-Reranker + Qwen3-0.6B</td></tr>
+  <tr><td><strong>GPU 显存</strong></td><td>不需要</td><td>建议 ≥ 8 GB</td><td>建议 ≥ 12 GB</td></tr>
+  <tr><td><strong>硬件要求</strong></td><td>Docker + 8 GB RAM</td><td>NVIDIA GPU + Container Toolkit</td><td>NVIDIA GPU + Container Toolkit</td></tr>
+  <tr><td><strong>启动时间</strong></td><td>~2 分钟</td><td>~5 分钟（含模型下载）</td><td>~8 分钟（含 vLLM 模型加载）</td></tr>
+</table>
+
+<h2>Compose 文件结构</h2>
+
+<div class="card">
+<h3>compose.yaml（CPU 基础）</h3>
+<table>
+  <tr><th>Service</th><th>镜像</th><th>端口</th><th>说明</th></tr>
+  <tr><td><code>redis</code></td><td>redis:8-alpine</td><td>6379</td><td>会话消息 + LangGraph Checkpoint</td></tr>
+  <tr><td><code>elasticsearch</code></td><td>elasticsearch:8.15.3</td><td>9200</td><td>单节点，security 关闭，1 GB heap</td></tr>
+  <tr><td><code>kafka</code></td><td>apache/kafka:3.9.0</td><td>29092 (host)</td><td>KRaft 模式，单节点</td></tr>
+  <tr><td><code>knowledge-seed</code></td><td>iotrag/knowledge-seed:local</td><td>—</td><td>构建时复制 pre-data，ENTRYPOINT 幂等导入</td></tr>
+  <tr><td><code>backend</code></td><td>iotrag/backend:local</td><td>8000</td><td>FastAPI，依赖 seed 完成</td></tr>
+</table>
+
+<h3>compose.gpu.yaml（GPU 叠加）</h3>
+<p>追加 NVIDIA GPU 设备请求，启用 <code>--profile runtime</code>。覆盖环境变量以启用 BGE-M3 + Reranker。</p>
+
+<h3>compose.vllm.yaml（vLLM 叠加）</h3>
+<p>在 compose.gpu.yaml 之上追加 <code>--profile structured-local</code>，启动 vLLM 容器加载 Qwen3-0.6B，提供 FSM-guided JSON 结构化生成。</p>
+</div>
+
+<h2>环境变量分类</h2>
+
+<div class="card">
+<table>
+  <tr><th>分类</th><th>关键变量</th><th>默认值</th></tr>
+  <tr><td rowspan="3"><strong>LLM</strong></td><td><code>DEEPSEEK_API_KEY</code></td><td>—（必填）</td></tr>
+  <tr><td><code>DEEPSEEK_BASE_URL</code></td><td>https://api.deepseek.com</td></tr>
+  <tr><td><code>DEEPSEEK_MODEL</code></td><td>deepseek-v4-flash</td></tr>
+  <tr><td rowspan="2"><strong>检索</strong></td><td><code>ES_HOST</code></td><td>http://localhost:9200</td></tr>
+  <tr><td><code>CHAT_RETRIEVAL_MODE</code></td><td>lexical (CPU) / hybrid (GPU)</td></tr>
+  <tr><td rowspan="3"><strong>Embedding</strong></td><td><code>EMBED_DEVICE</code></td><td>cpu</td></tr>
+  <tr><td><code>EMBED_MODEL_NAME</code></td><td>BAAI/bge-m3</td></tr>
+  <tr><td><code>EMBED_ALLOW_CPU_FALLBACK</code></td><td>true</td></tr>
+  <tr><td rowspan="2"><strong>Reranker</strong></td><td><code>RERANK_ENABLED</code></td><td>false (CPU) / true (GPU)</td></tr>
+  <tr><td><code>RERANK_DEVICE</code></td><td>cpu</td></tr>
+  <tr><td rowspan="2"><strong>Redis</strong></td><td><code>REDIS_URL</code></td><td>redis://localhost:6379/0</td></tr>
+  <tr><td><code>REDIS_SESSION_TTL</code></td><td>0 (永不过期)</td></tr>
+  <tr><td rowspan="2"><strong>IoTDA</strong></td><td><code>IOTDA_PROVIDER</code></td><td>mock</td></tr>
+  <tr><td><code>IOTDA_MOCK_SCENARIO</code></td><td>default</td></tr>
+  <tr><td rowspan="2"><strong>Kafka</strong></td><td><code>KAFKA_ENABLED</code></td><td>true</td></tr>
+  <tr><td><code>KAFKA_BOOTSTRAP_SERVERS</code></td><td>localhost:29092</td></tr>
+  <tr><td rowspan="3"><strong>ReAct</strong></td><td><code>REACT_LLM_ENABLED</code></td><td>false</td></tr>
+  <tr><td><code>REACT_MAX_ROUNDS</code></td><td>2</td></tr>
+  <tr><td><code>REACT_MAX_TOTAL_CALLS</code></td><td>6</td></tr>
+</table>
+</div>
+
+<h2>启动验证</h2>
+
+<pre><code class="language-bash"># 检查服务状态
+docker compose ps
+
+# 验证后端健康
+curl http://localhost:8000/api/health
+
+# 查看运行时配置
+curl http://localhost:8000/api/runtime/profiles
+
+# 访问前端
+open http://localhost:5173
+
+# 查看 ES 索引
+curl http://localhost:9200/_cat/indices
+
+# 停止服务（保留数据）
+docker compose down
+
+# 彻底重置
+docker compose down -v</code></pre>
+
+<h2>安全注意事项</h2>
+
+<div class="card">
+<ul>
+  <li><strong>不要将默认 Compose 直接部署到公网</strong>：无认证、无 TLS、ES 和 Kafka 无访问控制</li>
+  <li>部署前需补齐：用户认证/RBAC、TLS、API 限流、IoTDA 真实凭据最小权限</li>
+  <li>密钥只保存在 <code>rag-agent/.env</code> 或部署平台 Secret 中</li>
+  <li><code>.env.example</code> 只包含占位符，不提交真实密钥</li>
+</ul>
+</div>
+
+<div class="footer"><p>IoTRAG — 部署与运行模式 | <a href="index.html">← 返回目录</a></p></div>
+</main>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});hljs.highlightAll();
+function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');h.setAttribute('data-theme',c==='dark'?'':'dark');localStorage.setItem('iotrag-theme',c==='dark'?'':'dark')}
+(function(){const s=localStorage.getItem('iotrag-theme');if(s)document.documentElement.setAttribute('data-theme',s)})();
+</script>
+</body>
+</html>

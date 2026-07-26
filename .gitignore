@@ -1,0 +1,50 @@
+# ── 依赖 ──
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+.runtime/
+.cache/
+.agents/
+.claude/
+__pycache__/
+*.pyc
+*.log
+
+# ── 敏感信息 ──
+.env
+infra/langfuse/
+infra/langfuse.env
+
+# ── 生成数据（可重新运行脚本产出） ──
+pre-data/raw_doc/
+pre-data/clean_md/
+pre-data/chunks/
+pre-data/vectordb/
+
+# ── 会话历史 ──
+rag-agent/sessions/
+rag-agent/chat_history.json
+
+# ── 前端构建产物 ──
+agent-web/dist/
+rag-agent/evals/reports/benchmarks/
+
+# ── 数据库 ──
+*.db
+*.db-shm
+*.db-wal
+
+# ── IDE / OS ──
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+.venv-es-migration/
+.pytest_cache/
+.ruff_cache/
+
+# ── 本地任务规划 ──
+task_plan.md
+findings.md
+progress.md

@@ -1,0 +1,38 @@
+name: Bug 报告
+description: 报告可复现的功能或运行问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: 问题描述
+      description: 请说明期望行为和实际行为，且不要粘贴密钥或客户数据。
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: 运行模式
+      options:
+        - CPU 快速模式
+        - NVIDIA GPU 混合检索
+        - vLLM 结构化生成
+        - 本机手动运行
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 脱敏日志或截图
+      description: 请先删除 Key、设备 ID、租户信息和内网地址。
+  - type: input
+    attributes:
+      label: Commit
+      description: `git rev-parse --short HEAD` 的输出

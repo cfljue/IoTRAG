@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "provenance": {
+    "source": "sanitized_synthetic",
+    "domain": "阿里云物联网平台",
+    "license": "project-demo-only",
+    "notice": "仅用于演示数据飞轮，不代表真实客户反馈。"
+  },
+  "items": [
+    {"id":"demo-api-01","question":"CreateProduct API 有哪些必填参数？","reason":"参数列表不完整","answer":"只说明了产品名称。","topic":"CreateProduct 参数"},
+    {"id":"demo-api-02","question":"创建产品接口的 NodeType 和 DataFormat 怎么填写？","reason":"字段含义缺失","answer":"没有解释字段。","topic":"CreateProduct 参数"},
+    {"id":"demo-api-03","question":"CreateProduct 请求参数与控制台配置如何对应？","reason":"缺少控制台路径","answer":"只回答了 API。","topic":"CreateProduct 参数"},
+    {"id":"demo-api-04","question":"调用 CreateProduct 时 ProductName 有什么限制？","reason":"约束说明不完整","answer":"未说明长度和命名限制。","topic":"CreateProduct 参数"},
+    {"id":"demo-api-05","question":"CreateProduct 返回的 ProductKey 在哪里查看？","reason":"接口与控制台没有关联","answer":"没有给查看路径。","topic":"CreateProduct 参数"},
+
+    {"id":"demo-shadow-01","question":"设备影子的 desired 和 reported 为什么不一致？","reason":"缺少诊断步骤","answer":"只解释了字段定义。","topic":"设备影子诊断"},
+    {"id":"demo-shadow-02","question":"设备影子状态长时间不同步怎么排查？","reason":"没有结合实时状态","answer":"没有查询影子和在线状态。","topic":"设备影子诊断"},
+    {"id":"demo-shadow-03","question":"设备离线后影子 reported 不更新正常吗？","reason":"结论缺少证据","answer":"直接给出结论，没有日志证据。","topic":"设备影子诊断"},
+    {"id":"demo-shadow-04","question":"下发 desired 后设备没有响应应该查什么？","reason":"排查链路不完整","answer":"没有查询事件和设备日志。","topic":"设备影子诊断"},
+    {"id":"demo-shadow-05","question":"如何判断影子不同步是网络还是设备程序问题？","reason":"根因分析太笼统","answer":"只建议重启设备。","topic":"设备影子诊断"},
+
+    {"id":"demo-auth-01","question":"MQTT 连接返回鉴权失败如何排查？","reason":"缺少认证参数校验","answer":"没有核对 ClientId 和签名。","topic":"MQTT 鉴权"},
+    {"id":"demo-auth-02","question":"设备三元组正确但 MQTT 仍然连接失败怎么办？","reason":"排查步骤不完整","answer":"没有检查时间戳和签名算法。","topic":"MQTT 鉴权"},
+    {"id":"demo-auth-03","question":"ProductSecret 和 DeviceSecret 分别在什么场景使用？","reason":"认证方式混淆","answer":"没有区分一机一密和一型一密。","topic":"MQTT 鉴权"},
+    {"id":"demo-auth-04","question":"MQTT ClientId 的 securemode、signmethod 怎么配置？","reason":"缺少参数示例","answer":"只给了概念说明。","topic":"MQTT 鉴权"},
+    {"id":"demo-auth-05","question":"设备认证失败时应查看哪些日志和事件？","reason":"没有实时证据","answer":"未查询设备日志与事件。","topic":"MQTT 鉴权"},
+
+    {"id":"demo-rule-01","question":"规则转发没有数据应该如何排查？","reason":"缺少端到端检查","answer":"只检查了规则是否启用。","topic":"规则转发"},
+    {"id":"demo-rule-02","question":"设备已上报消息但规则引擎没有触发是什么原因？","reason":"没有检查 Topic 和 SQL","answer":"未核对数据源 Topic。","topic":"规则转发"},
+    {"id":"demo-rule-03","question":"规则转发到 AMQP 失败需要看哪些指标？","reason":"缺少下游证据","answer":"没有查询转发日志。","topic":"规则转发"},
+    {"id":"demo-rule-04","question":"规则 SQL 解析字段为空怎么定位？","reason":"缺少消息样例分析","answer":"没有对照上报 JSON。","topic":"规则转发"},
+    {"id":"demo-rule-05","question":"规则任务显示运行中但目标服务没有收到数据怎么办？","reason":"排查建议不完整","answer":"没有检查目标配置和失败事件。","topic":"规则转发"}
+  ],
+  "evidence": {
+    "CreateProduct 参数": {"title":"CreateProduct - 创建产品","section":"请求参数与控制台操作","text":"CreateProduct 包含 ProductName、NodeType、DataFormat 等参数；控制台可在设备管理的产品页面创建并查看 ProductKey。"},
+    "设备影子诊断": {"title":"设备影子","section":"状态同步与排查","text":"排查 desired/reported 不一致需结合设备在线状态、影子更新时间、设备事件和日志，确认下发、网络与设备处理链路。"},
+    "MQTT 鉴权": {"title":"MQTT 设备认证","section":"鉴权参数","text":"MQTT 鉴权需核对 ProductKey、DeviceName、DeviceSecret、ClientId、时间戳、securemode、signmethod 和签名值。"},
+    "规则转发": {"title":"规则引擎数据转发","section":"故障排查","text":"规则转发排查应检查数据源 Topic、规则 SQL、消息 JSON 字段、目标配置、任务状态及转发失败日志。"}
+  }
+}

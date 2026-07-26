@@ -1,0 +1,130 @@
+name: iotrag
+
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: iotrag-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - iotrag-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: iotrag-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - iotrag-es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: iotrag-kafka
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: CONTROLLER://:9093,PLAINTEXT://:9092,HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      - ./.runtime/kafka-data:/tmp/kraft-combined-logs
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+
+  knowledge-seed:
+    build:
+      context: .
+      dockerfile: pre-data/Dockerfile.importer
+    image: iotrag/knowledge-seed:local
+    working_dir: /workspace
+    environment:
+      ES_HOST: http://elasticsearch:9200
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: rag-agent/Dockerfile
+    image: iotrag/backend:local
+    working_dir: /workspace/rag-agent
+    environment:
+      ES_HOST: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379/0
+      REDIS_REQUIRED: "true"
+      KAFKA_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_FLYWHEEL_TOPIC: iotrag.flywheel.events.v1
+      KAFKA_CONSUMER_GROUP: iotrag-flywheel-worker-v1
+      KAFKA_CLIENT_ID: iotrag-backend
+      LANGGRAPH_CHECKPOINT_BACKEND: redis
+      IOTDA_PROVIDER: mock
+      DIAGNOSTIC_RETRIEVAL_MODE: lexical
+      CHAT_RETRIEVAL_MODE: lexical
+      STARTUP_WARMUP: "true"
+      EMBED_DEVICE: cpu
+      EMBED_ALLOW_CPU_FALLBACK: "true"
+      RERANK_ENABLED: "false"
+      RERANK_DEVICE: cpu
+      RERANK_ALLOW_CPU_FALLBACK: "true"
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: ./rag-agent/.env
+        required: false
+    volumes:
+      - ./rag-agent/data:/workspace/rag-agent/data
+      - ./rag-agent/sessions:/workspace/rag-agent/sessions
+    depends_on:
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      knowledge-seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+volumes:
+  iotrag-redis-data:
+  iotrag-es-data:

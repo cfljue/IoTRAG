@@ -1,0 +1,23 @@
+name: 功能建议
+description: 提议新的 Agent、检索、评估或工程能力
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    attributes:
+      label: 使用场景
+      description: 谁在什么情况下遇到了什么问题？
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 建议方案
+      description: 说明预期行为、边界和可观测方式。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 验收方式
+      description: 给出测试、Trace 或评估指标。
+    validations:
+      required: true

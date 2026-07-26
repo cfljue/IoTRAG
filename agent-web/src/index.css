@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  color: #0d0d0d;
+  background: #ffffff;
+  font-family: "IBM Plex Sans", "Noto Sans SC", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.route-loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: #6b6b6b;
+  background: #f7f7f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  color: #0d0d0d;
+  background: rgba(16, 163, 127, 0.18);
+}

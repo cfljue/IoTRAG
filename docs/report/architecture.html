@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目架构 — IoTRAG</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css" id="hljs-theme">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+<style>
+:root {--bg:#fff;--bg2:#f6f8fa;--text:#24292f;--text2:#656d76;--border:#d0d7de;--accent:#0969da;--accent-bg:#ddf4ff;--sidebar-bg:#f6f8fa;--card-bg:#fff;--tag-bg:#ddf4ff;--tag-text:#0969da;--code-bg:#f6f8fa;--success:#1a7f37;--warn:#9a6700;--error:#cf222e;}
+[data-theme="dark"] {--bg:#0d1117;--bg2:#161b22;--text:#c9d1d9;--text2:#8b949e;--border:#30363d;--accent:#58a6ff;--accent-bg:#1f2937;--sidebar-bg:#161b22;--card-bg:#161b22;--tag-bg:#1f2937;--tag-text:#58a6ff;--code-bg:#161b22;--success:#3fb950;--warn:#d2991d;--error:#f85149;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+#sidebar{width:280px;min-width:280px;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:24px 0;overflow-y:auto;position:sticky;top:0;height:100vh}
+#sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+#sidebar .logo h1{font-size:1.25rem;color:var(--accent)}
+#sidebar .logo p{font-size:.8rem;color:var(--text2);margin-top:4px}
+#sidebar nav{padding:0 12px}
+#sidebar nav a{display:block;padding:8px 12px;color:var(--text);text-decoration:none;border-radius:6px;font-size:.9rem;transition:background .15s}
+#sidebar nav a:hover{background:var(--accent-bg)}
+#sidebar nav a.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+#sidebar nav .nav-group{margin-top:12px}
+#sidebar nav .nav-group-title{font-size:.75rem;text-transform:uppercase;color:var(--text2);padding:8px 12px 4px;letter-spacing:.5px}
+#sidebar .theme-toggle{margin:20px;padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);font-size:.85rem}
+#main{flex:1;padding:40px 48px;max-width:960px}
+#main h1{font-size:2rem;border-bottom:2px solid var(--border);padding-bottom:12px;margin-bottom:24px}
+#main h2{font-size:1.5rem;margin:36px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+#main h3{font-size:1.2rem;margin:28px 0 12px;color:var(--text2)}
+#main p{margin:12px 0;color:var(--text2)}
+#main ul,#main ol{margin:8px 0 8px 24px;color:var(--text2)}
+#main li{margin:4px 0}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;margin:16px 0}
+.card h3{margin-top:0;color:var(--text)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;background:var(--tag-bg);color:var(--tag-text);padding:2px 8px;border-radius:12px;font-size:.8rem;margin:2px}
+.mermaid{text-align:center;margin:24px 0}
+.mermaid svg{max-width:100%}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid var(--border);padding:10px 14px;text-align:left;font-size:.9rem}
+th{background:var(--bg2);font-weight:600}
+img.screenshot{max-width:100%;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin:16px 0}
+.footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border);font-size:.8rem;color:var(--text2)}
+@media(max-width:768px){body{flex-direction:column}#sidebar{width:100%;min-width:unset;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}#main{padding:24px}}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo"><h1>IoTRAG</h1><p>可观测、可评估的 IoT Agent 演示系统</p></div>
+  <nav>
+    <a href="index.html">📋 项目总览</a>
+    <div class="nav-group">
+      <div class="nav-group-title">核心报告</div>
+      <a href="data-pipeline.html">🔧 数据预处理链路</a>
+      <a href="architecture.html" class="active">🏗️ 项目架构</a>
+      <a href="runtime-flow.html">⚡ 运行时链路</a>
+      <a href="evaluation.html">📊 评估优化 & 数据飞轮</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">参考</div>
+      <a href="tech-stack.html">🛠️ 技术选型</a>
+      <a href="deployment.html">🚀 部署与运行模式</a>
+    </div>
+  </nav>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓 切换深色模式</button>
+</aside>
+<main id="main">
+
+<h1>🏗️ 项目架构</h1>
+
+<p>IoTRAG 采用分层架构，核心设计理念是 <strong>快慢分流</strong>：简单知识问答走短链路 RAG Workflow，复杂设备诊断走长链路 LangGraph Agent。</p>
+
+<h2>架构全景图</h2>
+
+<div class="mermaid">
+flowchart TB
+  subgraph 用户界面
+    UI["🖥️ React Web<br/>SSE 流式 / REST"]
+  end
+  subgraph 网关与路由
+    API["🚪 FastAPI Server<br/>/api/chat/stream<br/>/api/lab/*"]
+    ROUTER["🧭 Intent Router<br/>快慢分流"]
+    SCOPE["🛡️ Scope Guard<br/>范围外拦截"]
+  end
+  subgraph RAG工作流
+    QR["🔄 Query Rewrite<br/>语义改写 + 意图分类"]
+    RET["🔍 ES Retriever<br/>BM25 + Vector + RRF"]
+    RERANK["🎯 Qwen3-Reranker<br/>归一化精排"]
+    GEN["✍️ LLM 生成<br/>含引用溯源"]
+  end
+  subgraph LangGraph诊断Agent
+    INIT["📋 Init<br/>初始化状态"]
+    CLASS["🏷️ Classify<br/>意图分类与改写"]
+    EXTRACT["📎 Extract Params<br/>提取校验关键参数"]
+    PLAN["📐 Plan<br/>规划工具任务"]
+    EXEC["⚙️ Execute<br/>并行知识+实时工具"]
+    MERGE["🧩 Merge Evidence<br/>证据聚合"]
+    DIAGNOSE["📝 Diagnose<br/>结构化诊断报告"]
+    HITL["⏸️ Human-in-the-loop<br/>表单补全后恢复"]
+  end
+  subgraph 记忆体系
+    SESSION["🗄️ Redis<br/>会话消息+Checkpoint"]
+    SUMMARY["📝 长对话摘要<br/>阈值触发压缩"]
+    LTM["🧠 ES 长期记忆<br/>用户偏好/确认事实"]
+  end
+  subgraph 检索后端
+    ES["🔍 Elasticsearch<br/>BM25 倒排索引<br/>dense_vector 向量"]
+  end
+  subgraph 工具协议
+    KBT["📖 知识检索工具"]
+    IOTT["📡 IoTDA Provider<br/>Mock / 真实适配器"]
+  end
+  subgraph 观测与评估
+    TRACE["🔬 Trace Run/Span<br/>全链路可观测"]
+    EVAL["📊 评估控制面<br/>Prompt版本/Dataset/Judge"]
+    FLYWHEEL["🔄 数据飞轮<br/>Kafka反馈/聚类/QA发布"]
+  end
+
+  UI -->|SSE| API
+  API --> SCOPE
+  SCOPE -->|IoT有效| ROUTER
+  SCOPE -->|范围外| UI
+
+  ROUTER -->|知识/API/操作| QR
+  QR --> RET
+  RET --> RERANK
+  RERANK --> GEN
+
+  ROUTER -->|诊断/资源| INIT
+  INIT --> CLASS
+  CLASS -->|需实时诊断| EXTRACT
+  CLASS -->|知识即可| GEN
+  EXTRACT -->|参数完整| PLAN
+  EXTRACT -->|缺关键参数| HITL
+  HITL --> EXTRACT
+  PLAN --> EXEC
+  EXEC -->|需补充| PLAN
+  EXEC -->|证据充足| MERGE
+  MERGE --> DIAGNOSE
+
+  RET --> ES
+  KBT --> ES
+  EXEC --> KBT
+  EXEC --> IOTT
+
+  API --> SESSION
+  API --> SUMMARY
+  API --> LTM
+  API --> TRACE
+  API --> FLYWHEEL
+
+  style UI fill:#ddf4ff,stroke:#0969da
+  style ROUTER fill:#fff8c5,stroke:#9a6700
+  style SCOPE fill:#ffe0e0,stroke:#cf222e
+  style GEN fill:#dafbe1,stroke:#1a7f37
+  style HITL fill:#fff8c5,stroke:#9a6700
+  style ES fill:#faf0ff,stroke:#8250df
+  style TRACE fill:#f0f0f0,stroke:#656d76
+</div>
+
+<h2>1. 请求路由：快慢分流</h2>
+
+<div class="card">
+<h3>IntentRewriteAgent（chat_engine.py）</h3>
+<p>所有用户消息首先经过 Scope Guard 过滤范围外内容，然后由 Intent Router 决定走哪条链路：</p>
+
+<table>
+  <tr><th>路由目标</th><th>触发条件</th><th>执行链路</th></tr>
+  <tr><td><strong>知识问答</strong></td><td>API 说明 / 概念 / FAQ / 操作指南</td><td>RAG Workflow：Query Rewrite → BM25/Vector → Reranker → LLM 生成</td></tr>
+  <tr><td><strong>复杂知识组合</strong></td><td>跨类型多子问题</td><td>并行检索多个子任务，合并证据后生成</td></tr>
+  <tr><td><strong>设备诊断/资源查询</strong></td><td>设备状态 / 影子 / 日志 / 故障原因</td><td>LangGraph Agent：提取参数 → 规划 → 并行工具 → 诊断报告</td></tr>
+  <tr><td><strong>范围外</strong></td><td>无关/违规/问候</td><td>Scope Guard 直接拒绝</td></tr>
+</table>
+</div>
+
+<h2>2. RAG 检索链路</h2>
+
+<div class="card">
+<h3>混合检索 + 精排</h3>
+<div class="mermaid">
+flowchart LR
+  Q["用户 Query"] --> QR["Query Rewrite<br/>语义改写"]
+  QR --> BM25["BM25 检索<br/>专有名词/错误码/API"]
+  QR --> VEC["BGE-M3 向量检索<br/>语义相似"]
+  BM25 --> RRF["RRF 融合排序<br/>仅用于列表合并<br/>不作为用户相关度"]
+  VEC --> RRF
+  RRF --> RERANK["Qwen3-Reranker<br/>归一化精排<br/>0~1 相关度"]
+  RERANK --> CTX["Top-K 候选<br/>含召回通道+分数"]
+  CTX --> LLM["LLM 生成<br/>Evidence-anchored"]
+</div>
+
+<table>
+  <tr><th>阶段</th><th>作用</th><th>说明</th></tr>
+  <tr><td>Query Rewrite</td><td>语义改写</td><td>将口语化查询转为精确检索词；同时输出意图分类</td></tr>
+  <tr><td>BM25</td><td>精确匹配</td><td>专有名词、错误码、API 名称等不可模糊的字段</td></tr>
+  <tr><td>BGE-M3 Vector</td><td>语义召回</td><td>同义词、概念相关、跨语言；1024 维 dense_vector</td></tr>
+  <tr><td>RRF</td><td>融合排序</td><td>Reciprocal Rank Fusion，仅合并不同来源列表</td></tr>
+  <tr><td>Qwen3-Reranker</td><td>精排</td><td>Cross-encoder 逐对打分，归一化相关度给用户可见</td></tr>
+</table>
+
+<p>每个候选在 Trace 中保留：<strong>召回通道、原始分数、融合位次、精排分数</strong>。实时工具证据不伪造相似度。</p>
+</div>
+
+<h2>3. 诊断 Agent</h2>
+
+<div class="card">
+<h3>LangGraph 状态图（diagnostic/graph.py）</h3>
+<p>诊断路径的核心设计原则：</p>
+<ul>
+  <li><strong>工具可观测</strong>：通过 LangChain <code>@tool</code> + Pydantic Schema 声明，每步工具调用写入 Trace</li>
+  <li><strong>参数校验前置</strong>：在进入工具执行前完成关键参数提取和校验</li>
+  <li><strong>Human-in-the-loop</strong>：缺必要参数时暂停等待用户补全</li>
+  <li><strong>知识+实时并行</strong>：文档检索和设备查询同时发出，减少等待</li>
+</ul>
+
+<div class="mermaid">
+flowchart TD
+  A["🟢 初始化<br/>接收问题+上下文"] --> B["🏷️ 意图分类与改写<br/>LLM 判断是否需要实时诊断"]
+  B --> C{"需要实时诊断？"}
+  C -->|否| D["📚 仅知识检索<br/>走 RAG 链路"]
+  C -->|是| E["📎 提取并校验参数<br/>设备ID/产品Key/时间范围"]
+  E --> F{"关键参数完整？"}
+  F -->|否| G["⏸️ Human Feedback<br/>表单补全 → 恢复执行"]
+  G --> E
+  F -->|是| H["📐 规划工具任务<br/>ReAct: 推理→行动→观察"]
+  H --> I["⚙️ 并行执行<br/>知识检索 ‖ 设备数据查询"]
+  I --> J{"需要补充查询？"}
+  J -->|是| K["🔧 补充工具调用<br/>基于初步结果深入"]
+  K --> J
+  J -->|否| L["🧩 证据聚合<br/>合并知识片段与设备数据"]
+  L --> M["📝 生成诊断报告<br/>结构化：问题/证据/原因/建议"]
+
+  style G fill:#fff8c5,stroke:#9a6700
+  style I fill:#ddf4ff,stroke:#0969da
+  style M fill:#dafbe1,stroke:#1a7f37
+</div>
+</div>
+
+<h2>4. 记忆体系</h2>
+
+<div class="card">
+<table>
+  <tr><th>层级</th><th>存储</th><th>内容</th><th>生命周期</th></tr>
+  <tr><td><strong>会话记忆</strong></td><td>Redis（主）+ 本地 JSON 降级镜像</td><td>完整对话消息、LangGraph Checkpoint</td><td>会话级，可配置 TTL</td></tr>
+  <tr><td><strong>摘要记忆</strong></td><td>Redis 会话上下文</td><td>长对话压缩摘要：保留用户目标、已确认事实、已执行操作、未解决问题</td><td>对话超过 16 条/2400 字符时触发</td></tr>
+  <tr><td><strong>长期语义记忆</strong></td><td>Elasticsearch</td><td>用户显式确认的偏好或事实，用于跨会话个性化</td><td>永久，可检索</td></tr>
+</table>
+
+<p>会话通过唯一 ID 标识（URL 携带），刷新页面可恢复。Checkpoint 支持 LangGraph 工作流暂停/恢复。</p>
+</div>
+
+<h2>5. Trace 可观测性模型</h2>
+
+<div class="card">
+<h3>Run/Span 模型</h3>
+
+<div class="mermaid">
+flowchart TB
+  RUN["TraceRun<br/>scope: chat|eval|flywheel|benchmark<br/>session_id / experiment_run_id"]
+  SPAN1["TraceSpan #1<br/>route<br/>parent: null<br/>input: 用户query<br/>output: intent + route"]
+  SPAN2["TraceSpan #2<br/>retrieve<br/>parent: span#1<br/>input: rewritten query<br/>output: candidates[]"]
+  SPAN3["TraceSpan #3<br/>generate<br/>parent: span#1<br/>input: context + query<br/>output: answer"]
+  SPAN4["TraceSpan #2.1<br/>bm25<br/>parent: span#2<br/>metadata: {hits, scores}"]
+  SPAN5["TraceSpan #2.2<br/>dense_vector<br/>parent: span#2<br/>metadata: {hits, scores}"]
+
+  RUN --> SPAN1
+  SPAN1 --> SPAN2
+  SPAN1 --> SPAN3
+  SPAN2 --> SPAN4
+  SPAN2 --> SPAN5
+
+  style RUN fill:#ddf4ff,stroke:#0969da
+  style SPAN1 fill:#dafbe1,stroke:#1a7f37
+</div>
+
+<p>每个 Span 包含：</p>
+<ul>
+  <li><strong>稳定标识</strong>：节点 ID、父节点 ID、执行顺序</li>
+  <li><strong>执行信息</strong>：节点类型、状态、开始/结束时间与耗时</li>
+  <li><strong>数据载体</strong>：经裁剪脱敏的输入/输出/错误</li>
+  <li><strong>LLM 信息</strong>：模型名称、运行位置（API/CPU/GPU）、Prompt 版本 ID</li>
+  <li><strong>检索元数据</strong>：候选来源、召回通道、Reranker 实际开关</li>
+</ul>
+
+<p><img class="screenshot" src="image/Trace.jpg" alt="Trace Span 父子关系面板" loading="lazy">
+<p>Trace 面板展示每个 Span 的父子关系、并行分支，点击节点展开输入输出和检索证据。</p>
+</div>
+
+<div class="card">
+<h3>代码分层</h3>
+<p>同一 Trace 组件复用于聊天抽屉和评估报告，并可按父子关系展示并行分支。</p>
+</div>
+
+<h2>6. 代码分层</h2>
+
+<pre><code class="language-text">rag-agent/src/
+├── server.py              # FastAPI 入口，路由注册
+├── config.py              # 环境变量统一管理
+├── chat_engine.py         # RAG 引擎核心（QueryRewrite + 检索 + 生成）
+├── intent_rewrite.py      # 意图分类与查询改写
+├── es_retriever.py        # ES 混合检索（BM25 + Vector + RRF）
+├── scope_guard.py         # 范围外识别
+├── agent_trace.py         # Trace 模型与写入
+├── session_store.py       # Redis 会话管理
+├── long_term_memory.py    # ES 长期记忆
+├── memory_api.py          # 记忆查询 API
+├── kafka_events.py        # Kafka 发布/消费
+├── flywheel.py            # 数据飞轮 Worker
+├── flywheel_agent.py      # 飞轮分析 Agent
+├── flywheel_api.py        # 飞轮 API
+├── embedding_runtime.py   # Embedding 运行时管理
+├── critic.py              # 事实校验
+│
+├── agents/                # 专业化 RAG Agent
+│   ├── api_agent.py       # API 文档问答
+│   ├── concept_agent.py   # 概念问答
+│   ├── faq_agent.py       # FAQ 问答
+│   ├── guide_agent.py     # 操作指引问答
+│   └── base.py            # Agent 基类
+│
+├── diagnostic/            # LangGraph 诊断 Agent
+│   ├── graph.py           # 状态图定义
+│   ├── state.py           # 状态模型
+│   ├── executor.py        # 节点执行器
+│   ├── tools.py           # 工具声明
+│   ├── bridge.py          # 工具桥接
+│   ├── models.py          # 数据模型
+│   ├── checkpoint.py      # Checkpoint 管理
+│   ├── react.py           # ReAct 循环
+│   ├── structured_generation.py  # 结构化输出
+│   └── providers/         # IoTDA Provider
+│       ├── base.py        # 协议接口
+│       ├── mock.py        # Mock 实现
+│       └── factory.py     # 工厂
+│
+├── lab/                   # 评估控制面
+│   ├── api.py             # REST API
+│   ├── store.py           # SQLite 数据层
+│   ├── runner.py          # 实验运行器
+│   ├── evaluation_runner.py     # 评测运行器
+│   ├── evaluation_agent.py      # LLM Judge
+│   ├── benchmark_runner.py      # 基准运行器
+│   ├── benchmark_worker.py      # 基准 Worker
+│   ├── dataset_contract.py      # Dataset 契约校验
+│   ├── runtime.py         # 运行时快照
+│   └── trace_adapter.py   # Trace 适配
+│
+└── llm_runtime/           # LLM 运行时抽象
+    ├── base.py            # 基类
+    ├── factory.py         # 工厂
+    └── openai_compatible.py  # OpenAI-compatible 实现</code></pre>
+
+<div class="footer"><p>IoTRAG — 项目架构 | <a href="index.html">← 返回目录</a></p></div>
+</main>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});hljs.highlightAll();
+function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');h.setAttribute('data-theme',c==='dark'?'':'dark');localStorage.setItem('iotrag-theme',c==='dark'?'':'dark')}
+(function(){const s=localStorage.getItem('iotrag-theme');if(s)document.documentElement.setAttribute('data-theme',s)})();
+</script>
+</body>
+</html>

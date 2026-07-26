@@ -1,0 +1,157 @@
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: iotrag-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - iotrag-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: iotrag-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - iotrag-es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=1s || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: iotrag-kafka
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: CONTROLLER://:9093,PLAINTEXT://:9092,HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+    ports:
+      - "29092:29092"
+    volumes:
+      - ./.runtime/kafka-data:/tmp/kraft-combined-logs
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+
+  es-importer:
+    image: python:3.11-slim
+    profiles: ["tools"]
+    working_dir: /workspace
+    environment:
+      ES_HOST: http://elasticsearch:9200
+    volumes:
+      - ./:/workspace:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    command: >
+      sh -c "python -m pip install --no-cache-dir -r pre-data/requirements-es-import.txt
+      && python pre-data/script/build_es_index.py"
+
+  backend:
+    image: pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime
+    profiles: ["runtime"]
+    gpus: all
+    working_dir: /workspace/rag-agent
+    environment:
+      ES_HOST: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379/0
+      REDIS_REQUIRED: "true"
+      KAFKA_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_FLYWHEEL_TOPIC: iotrag.flywheel.events.v1
+      KAFKA_CONSUMER_GROUP: iotrag-flywheel-worker-v1
+      KAFKA_CLIENT_ID: iotrag-backend
+      LANGGRAPH_CHECKPOINT_BACKEND: redis
+      LANGGRAPH_CHECKPOINT_TTL_MINUTES: "1440"
+      IOTDA_PROVIDER: mock
+      IOTDA_MOCK_SCENARIO: default
+      DIAGNOSTIC_RETRIEVAL_MODE: lexical
+      CHAT_RETRIEVAL_MODE: hybrid
+      INTENT_ROUTER_MODE: llm
+      CHAT_TARGET_SECONDS: "15"
+      LLM_TIMEOUT_SECONDS: "60"
+      LLM_PROVIDER: DeepSeek
+      LLM_LOCATION: API
+      STARTUP_WARMUP: "true"
+      PYTHONUNBUFFERED: "1"
+      EMBED_DEVICE: cuda
+      EMBED_ALLOW_CPU_FALLBACK: ${EMBED_ALLOW_CPU_FALLBACK:-false}
+      EMBED_PRECISION: float16
+      EMBED_BATCH_SIZE: "2"
+      RERANK_DEVICE: cuda
+      RERANK_ALLOW_CPU_FALLBACK: ${RERANK_ALLOW_CPU_FALLBACK:-false}
+      EMBED_LOCAL_FILES_ONLY: "true"
+      RERANK_ENABLED: ${RERANK_ENABLED:-true}
+      RERANK_MODEL: /workspace/.runtime/models/Qwen3-Reranker-0.6B
+      RERANK_LOCAL_FILES_ONLY: "true"
+      RERANK_MAX_LENGTH: "2048"
+      RERANK_CANDIDATE_POOL: "5"
+      RERANK_BATCH_SIZE: "2"
+      RERANK_INPUT_MAX_CHARS: "600"
+      COMPLEX_RERANK_CANDIDATE_POOL: "6"
+      COMPLEX_RETRIEVAL_CANDIDATES_PER_TASK: "10"
+      PIP_CACHE_DIR: /workspace/.cache/pip
+      PIP_REQUIRE_HASHES: "0"
+      HF_HOME: /workspace/.cache/huggingface
+      TRANSFORMERS_CACHE: /workspace/.cache/huggingface
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "/workspace/.runtime/venv-cuda-runtime/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 18
+    volumes:
+      - ./:/workspace
+    depends_on:
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+        venv=/workspace/.runtime/venv-cuda-runtime
+        test -x "$$venv/bin/python" || python -m venv --system-site-packages "$$venv"
+        site="$$venv/lib/python3.11/site-packages"
+        if [ ! -d "$$site/sentence_transformers" ] || [ ! -d "$$site/langchain_core" ] || [ ! -d "$$site/langgraph" ] || [ ! -d "$$site/langgraph/checkpoint/redis" ] || [ ! -d "$$site/confluent_kafka" ]; then
+          "$$venv/bin/pip" install -r requirements.txt
+        fi
+        "$$venv/bin/python" -c "import torch; assert torch.cuda.is_available(), 'CUDA-enabled PyTorch or Docker GPU access is unavailable'; print('CUDA ready:', torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
+        exec "$$venv/bin/python" src/server.py
+
+volumes:
+  iotrag-redis-data:
+  iotrag-es-data:
