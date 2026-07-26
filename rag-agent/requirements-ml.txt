@@ -1,0 +1,2 @@
+-r requirements-core.txt
+sentence-transformers>=5.6.0,<6.0.0

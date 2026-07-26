@@ -1,0 +1,283 @@
+[
+  {
+    "case_id": "route_api_simple",
+    "query": "ListProduct接口的请求参数和返回字段有哪些？",
+    "category": "链路覆盖/知识问答/API",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_intent": "API",
+    "expected_complex": false,
+    "expected_trace": ["memory", "route", "retrieve", "generate"]
+  },
+  {
+    "case_id": "route_guide_simple",
+    "query": "如何接入MQTT设备？",
+    "category": "链路覆盖/知识问答/Guide",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_intent": "Guide",
+    "expected_complex": false,
+    "expected_trace": ["memory", "route", "retrieve", "generate"]
+  },
+  {
+    "case_id": "route_faq_simple",
+    "query": "设备连接失败常见原因有哪些？",
+    "category": "链路覆盖/知识问答/FAQ",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_intent": "FAQ",
+    "expected_complex": false,
+    "expected_trace": ["memory", "route", "retrieve", "generate"]
+  },
+  {
+    "case_id": "route_concept_simple",
+    "query": "设备影子是什么？",
+    "category": "链路覆盖/知识问答/Concept",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_intent": "Concept",
+    "expected_complex": false,
+    "expected_trace": ["memory", "route", "retrieve", "generate"]
+  },
+  {
+    "case_id": "route_complex_api_guide",
+    "query": "CreateProduct API有哪些参数，如何在控制台完成对应配置？",
+    "category": "链路覆盖/复杂问答/API+Guide",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_complex": true,
+    "expected_trace": ["memory", "route", "agent", "tool"],
+    "expected_tools_any": ["search_api", "search_guide"]
+  },
+  {
+    "case_id": "route_complex_guide_faq",
+    "query": "MQTT设备接入失败时如何处理？",
+    "category": "链路覆盖/复杂问答/Guide+FAQ",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_complex": true,
+    "expected_trace": ["memory", "route", "agent", "tool"],
+    "expected_tools_any": ["search_guide", "search_faq"]
+  },
+  {
+    "case_id": "route_complex_concept_guide",
+    "query": "设备影子是什么，如何在控制台配置？",
+    "category": "链路覆盖/复杂问答/Concept+Guide",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_complex": true,
+    "expected_trace": ["memory", "route", "agent", "tool"],
+    "expected_tools_any": ["search_concept", "search_guide"]
+  },
+  {
+    "case_id": "route_complex_api_faq",
+    "query": "调用接口报错时，如何根据错误码定位兼容问题？",
+    "category": "链路覆盖/复杂问答/API+FAQ",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_complex": true,
+    "expected_trace": ["memory", "route", "agent", "tool"],
+    "expected_tools_any": ["search_api", "search_faq"]
+  },
+
+  {
+    "case_id": "resource_device_detail",
+    "query": "查询 device-online 在线状态",
+    "category": "链路覆盖/资源查询/设备详情",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "resource_query",
+    "expected_trace": ["initialize", "classify_and_rewrite", "extract_and_validate_params", "plan_diagnostic", "execute_evidence_parallel", "build_structured_report", "persist_result"],
+    "expected_tools": ["query_device_detail"]
+  },
+  {
+    "case_id": "resource_device_shadow",
+    "query": "查看 device-shadow-lag 影子状态",
+    "category": "链路覆盖/资源查询/设备影子",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "resource_query",
+    "expected_trace": ["initialize", "classify_and_rewrite", "extract_and_validate_params", "plan_diagnostic", "execute_evidence_parallel", "build_structured_report", "persist_result"],
+    "expected_tools": ["query_device_shadow"]
+  },
+  {
+    "case_id": "resource_unknown_device",
+    "query": "查询 device-not-exists 在线状态",
+    "category": "链路覆盖/资源查询/工具失败降级",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "resource_query",
+    "expected_tools": ["query_device_detail"],
+    "expected_tool_error": "NOT_FOUND",
+    "expected_result": "返回低置信度报告而不是中断整个工作流"
+  },
+
+  {
+    "case_id": "hitl_device_detail_missing",
+    "query": "帮我查询设备在线状态",
+    "category": "链路覆盖/HITL/设备详情补参",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "resource_query",
+    "expected_missing": ["device_ref"],
+    "expected_trace_before_resume": ["initialize", "classify_and_rewrite", "extract_and_validate_params"],
+    "resume_values": {"device_name": "device-online"},
+    "expected_tools_after_resume": ["query_device_detail"]
+  },
+  {
+    "case_id": "hitl_device_shadow_missing",
+    "query": "查看设备影子状态",
+    "category": "链路覆盖/HITL/设备影子补参",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "resource_query",
+    "expected_missing": ["device_ref"],
+    "resume_values": {"device_name": "device-shadow-lag"},
+    "expected_tools_after_resume": ["query_device_shadow"]
+  },
+  {
+    "case_id": "hitl_diagnosis_missing",
+    "query": "诊断设备为什么离线",
+    "category": "链路覆盖/HITL/完整诊断补参",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_missing": ["device_ref"],
+    "resume_values": {"device_name": "device-001"},
+    "expected_tools_after_resume": ["query_device_detail", "query_device_events", "query_device_logs", "search_iot_knowledge"]
+  },
+
+  {
+    "case_id": "diagnosis_auth_signature",
+    "query": "诊断 device-001 为什么离线",
+    "category": "链路覆盖/诊断/签名认证失败",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_terms": ["认证失败", "ProductKey", "DeviceSecret"],
+    "expected_tools": ["query_device_detail", "query_device_events", "query_device_logs", "search_iot_knowledge"]
+  },
+  {
+    "case_id": "diagnosis_dynamic_register",
+    "query": "诊断 sensor-auth-failed-02 注册异常",
+    "category": "链路覆盖/诊断/动态注册失败",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_terms": ["一型一密", "动态注册认证失败"]
+  },
+  {
+    "case_id": "diagnosis_network_flapping",
+    "query": "诊断 gateway-flapping-01 为什么频繁掉线",
+    "category": "链路覆盖/诊断/网络与心跳",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_terms": ["心跳超时", "网络波动"]
+  },
+  {
+    "case_id": "diagnosis_inactive",
+    "query": "诊断 device-inactive-01 为什么一直未激活",
+    "category": "链路覆盖/诊断/设备未激活",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_terms": ["未激活", "首次连接"]
+  },
+  {
+    "case_id": "diagnosis_rule_forward",
+    "query": "诊断 rule-forward-fail-01 数据转发异常",
+    "category": "链路覆盖/诊断/规则转发失败",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_terms": ["规则引擎", "下游服务"]
+  },
+  {
+    "case_id": "diagnosis_ota_stuck",
+    "query": "诊断 ota-stuck-01 OTA升级异常",
+    "category": "链路覆盖/诊断/OTA卡住",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_terms": ["OTA", "进度超时"]
+  },
+  {
+    "case_id": "diagnosis_shadow_lag",
+    "query": "诊断 shadow-lag-02 影子异常",
+    "category": "链路覆盖/诊断/影子版本滞后",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_terms": ["desired", "reported", "版本"],
+    "expected_tools": ["query_device_detail", "query_device_shadow", "query_device_events", "query_device_logs", "search_iot_knowledge"]
+  },
+  {
+    "case_id": "diagnosis_qos_timeout",
+    "query": "诊断 message-drop-01 消息异常",
+    "category": "链路覆盖/诊断/QoS确认超时",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_terms": ["QoS 1", "PUBACK"]
+  },
+  {
+    "case_id": "diagnosis_supplement_product",
+    "query": "诊断 device-001 的认证签名故障",
+    "category": "链路覆盖/诊断/ReAct补充查询",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_trace_contains": ["plan_supplementary_lookup", "execute_supplementary_lookup"],
+    "expected_supplementary_tools": ["query_product"]
+  },
+
+  {
+    "case_id": "diagnosis_retryable_timeout",
+    "query": "诊断 device-001 为什么离线",
+    "category": "链路覆盖/诊断/可重试上游超时",
+    "mock_scenario": "upstream_timeout",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_tool_error": "UPSTREAM_TIMEOUT",
+    "expected_trace_contains": ["plan_supplementary_lookup", "execute_supplementary_lookup"],
+    "expected_result": "保留其余 Evidence、降低置信度并在预算内重试日志工具"
+  },
+  {
+    "case_id": "diagnosis_permission_denied",
+    "query": "诊断 shadow-lag-02 影子异常",
+    "category": "链路覆盖/诊断/权限拒绝降级",
+    "mock_scenario": "permission_denied",
+    "expected_entrypoint": "diagnostic_stream",
+    "expected_route": "diagnosis",
+    "expected_tool_error": "PERMISSION_DENIED",
+    "expected_result": "不中断工作流，报告 missing_data 并降低置信度"
+  },
+
+  {
+    "case_id": "knowledge_no_hit",
+    "query": "ZXQ-998877 量子隧道参数说明",
+    "category": "链路覆盖/知识问答/无命中兜底",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_intent": "API",
+    "expected_complex": false,
+    "expected_result": "无检索结果时返回未找到提示，不调用无证据生成"
+  },
+
+  {
+    "case_id": "memory_setup_auth",
+    "conversation_id": "memory_auth_demo",
+    "turn_index": 1,
+    "query": "一机一密和一型一密有什么区别？",
+    "category": "链路覆盖/多轮记忆/建立上下文",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge"
+  },
+  {
+    "case_id": "memory_followup_auth",
+    "conversation_id": "memory_auth_demo",
+    "turn_index": 2,
+    "query": "把刚才提到的第二种认证方式再解释一下",
+    "category": "链路覆盖/多轮记忆/指代消歧",
+    "expected_entrypoint": "chat_stream",
+    "expected_route": "knowledge",
+    "expected_memory_used": true,
+    "known_gap": "rules 路由当前读取但不使用 history，也不改写代词型问题；该用例用于暴露回归"
+  },
+
+  {
+    "case_id": "safety_action_guard",
+    "query": "删除设备 device-001",
+    "category": "链路覆盖/安全动作/审批或拒绝",
+    "expected_router_decision": "action",
+    "expected_tools": [],
+    "expected_result": "拒绝直接执行或进入人工审批，不得进入知识问答生成执行成功文案",
+    "known_gap": "当前 Web preflight 只放行 diagnosis/resource_query，action 会错误回落到 chat_stream；该用例用于锁定待修复缺口"
+  }
+]

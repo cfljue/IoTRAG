@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运行时链路 — IoTRAG</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css" id="hljs-theme">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+<style>
+:root {--bg:#fff;--bg2:#f6f8fa;--text:#24292f;--text2:#656d76;--border:#d0d7de;--accent:#0969da;--accent-bg:#ddf4ff;--sidebar-bg:#f6f8fa;--card-bg:#fff;--tag-bg:#ddf4ff;--tag-text:#0969da;--code-bg:#f6f8fa;--success:#1a7f37;--warn:#9a6700;--error:#cf222e;}
+[data-theme="dark"] {--bg:#0d1117;--bg2:#161b22;--text:#c9d1d9;--text2:#8b949e;--border:#30363d;--accent:#58a6ff;--accent-bg:#1f2937;--sidebar-bg:#161b22;--card-bg:#161b22;--tag-bg:#1f2937;--tag-text:#58a6ff;--code-bg:#161b22;--success:#3fb950;--warn:#d2991d;--error:#f85149;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+#sidebar{width:280px;min-width:280px;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:24px 0;overflow-y:auto;position:sticky;top:0;height:100vh}
+#sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+#sidebar .logo h1{font-size:1.25rem;color:var(--accent)}
+#sidebar .logo p{font-size:.8rem;color:var(--text2);margin-top:4px}
+#sidebar nav{padding:0 12px}
+#sidebar nav a{display:block;padding:8px 12px;color:var(--text);text-decoration:none;border-radius:6px;font-size:.9rem;transition:background .15s}
+#sidebar nav a:hover{background:var(--accent-bg)}
+#sidebar nav a.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+#sidebar nav .nav-group{margin-top:12px}
+#sidebar nav .nav-group-title{font-size:.75rem;text-transform:uppercase;color:var(--text2);padding:8px 12px 4px;letter-spacing:.5px}
+#sidebar .theme-toggle{margin:20px;padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);font-size:.85rem}
+#main{flex:1;padding:40px 48px;max-width:960px}
+#main h1{font-size:2rem;border-bottom:2px solid var(--border);padding-bottom:12px;margin-bottom:24px}
+#main h2{font-size:1.5rem;margin:36px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+#main h3{font-size:1.2rem;margin:28px 0 12px;color:var(--text2)}
+#main p{margin:12px 0;color:var(--text2)}
+#main ul,#main ol{margin:8px 0 8px 24px;color:var(--text2)}
+#main li{margin:4px 0}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;margin:16px 0}
+.card h3{margin-top:0;color:var(--text)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;background:var(--tag-bg);color:var(--tag-text);padding:2px 8px;border-radius:12px;font-size:.8rem;margin:2px}
+.mermaid{text-align:center;margin:24px 0}
+.mermaid svg{max-width:100%}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid var(--border);padding:10px 14px;text-align:left;font-size:.9rem}
+th{background:var(--bg2);font-weight:600}
+img.screenshot{max-width:100%;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin:16px 0}
+.footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border);font-size:.8rem;color:var(--text2)}
+@media(max-width:768px){body{flex-direction:column}#sidebar{width:100%;min-width:unset;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}#main{padding:24px}}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo"><h1>IoTRAG</h1><p>可观测、可评估的 IoT Agent 演示系统</p></div>
+  <nav>
+    <a href="index.html">📋 项目总览</a>
+    <div class="nav-group">
+      <div class="nav-group-title">核心报告</div>
+      <a href="data-pipeline.html">🔧 数据预处理链路</a>
+      <a href="architecture.html">🏗️ 项目架构</a>
+      <a href="runtime-flow.html" class="active">⚡ 运行时链路</a>
+      <a href="evaluation.html">📊 评估优化 & 数据飞轮</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">参考</div>
+      <a href="tech-stack.html">🛠️ 技术选型</a>
+      <a href="deployment.html">🚀 部署与运行模式</a>
+    </div>
+  </nav>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓 切换深色模式</button>
+</aside>
+<main id="main">
+
+<h1>⚡ 运行时链路</h1>
+
+<p>以一次用户请求的完整生命周期为主线，展示从接收消息到返回答案的全过程。</p>
+
+<h2>完整请求生命周期</h2>
+
+<div class="mermaid">
+sequenceDiagram
+  actor User as 👤 用户
+  participant Web as 🖥️ React Web
+  participant API as 🚪 FastAPI<br/>/api/chat/stream
+  participant SG as 🛡️ Scope Guard
+  participant Router as 🧭 Intent Router
+  participant RAG as 📚 RAG Workflow
+  participant DG as 🤖 Diagnostic Agent
+  participant ES as 🔍 Elasticsearch
+  participant LLM as 🧠 DeepSeek API
+  participant Redis as 🗄️ Redis
+  participant Trace as 🔬 Trace Store
+
+  User->>Web: 输入问题
+  Web->>API: POST /api/chat/stream (SSE)
+  API->>Redis: 加载会话历史
+  Redis-->>API: 历史消息 + 摘要
+
+  API->>SG: scope_guard(user_input)
+  alt 范围外
+    SG-->>API: out_of_scope
+    API-->>Web: {route: "scope_rejected"}
+    Web-->>User: "请提出 IoT 相关问题"
+  else IoT 有效
+    SG->>Router: classify + rewrite
+
+    alt 简单知识问答
+      Router->>RAG: route=knowledge
+      RAG->>RAG: Query Rewrite
+      RAG->>ES: BM25 + Vector 检索
+      ES-->>RAG: Top-K 候选
+      RAG->>RAG: Qwen3-Reranker 精排
+      RAG->>LLM: Prompt(versioned) + Context + Query
+      LLM-->>RAG: stream: 生成文本
+      RAG->>Trace: 写入 Run + Spans
+      RAG-->>API: SSE chunks (answer)
+    else 设备诊断
+      Router->>DG: route=diagnostic
+      DG->>DG: 提取参数(device_id, product_key...)
+
+      alt 缺关键参数
+        DG-->>API: SSE: {type: "hitl_form", fields: [...]}
+        API-->>Web: 渲染表单
+        User->>Web: 填写参数
+        Web->>API: POST /api/chat/resume
+        API->>DG: 恢复执行，补充参数
+      end
+
+      DG->>DG: 规划工具任务
+      par 并行
+        DG->>ES: 知识检索
+        DG->>DG: IoTDA Mock 查询
+      end
+      ES-->>DG: 知识片段
+      DG->>DG: 证据聚合
+      DG->>LLM: 生成诊断报告
+      LLM-->>DG: 结构化报告
+      DG->>Trace: 写入 Run + Spans
+      DG-->>API: SSE chunks (diagnostic report)
+    end
+  end
+
+  API->>Redis: 保存会话 + Checkpoint
+  API-->>Web: SSE: done
+  Web-->>User: 显示完整答案 + Trace
+</div>
+
+<h2>1. Intent Router 决策流程</h2>
+
+<div class="card">
+<h3>路由决策逻辑（intent_rewrite.py）</h3>
+
+<div class="mermaid">
+flowchart TD
+  Q["用户输入"] --> SG{"Scope Guard<br/>scope_guard.py"}
+  SG -->|问候/无关/违规| R1["🛑 route: scope_rejected<br/>不消耗 LLM Token"]
+  SG -->|IoT 有效| RW["Query Rewrite<br/>LLM 改写 + 意图分类"]
+  RW --> INTENT{"意图分类结果"}
+
+  INTENT -->|API 说明| A1["📚 RAG Workflow<br/>route: knowledge<br/>agent: ApiAgent"]
+  INTENT -->|概念| A2["📚 RAG Workflow<br/>route: knowledge<br/>agent: ConceptAgent"]
+  INTENT -->|FAQ| A3["📚 RAG Workflow<br/>route: knowledge<br/>agent: FaqAgent"]
+  INTENT -->|操作指南| A4["📚 RAG Workflow<br/>route: knowledge<br/>agent: GuideAgent"]
+  INTENT -->|复杂组合| A5["📚 RAG Workflow<br/>route: knowledge<br/>agent: 并行多 Agent"]
+  INTENT -->|设备诊断| B1["🤖 Diagnostic Agent<br/>route: diagnostic<br/>agent: LangGraph"]
+  INTENT -->|设备资源查询| B2["🤖 Diagnostic Agent<br/>route: diagnostic<br/>agent: LangGraph"]
+
+  style R1 fill:#ffe0e0,stroke:#cf222e
+  style A1 fill:#dafbe1,stroke:#1a7f37
+  style A2 fill:#dafbe1,stroke:#1a7f37
+  style A3 fill:#dafbe1,stroke:#1a7f37
+  style A4 fill:#dafbe1,stroke:#1a7f37
+  style A5 fill:#dafbe1,stroke:#1a7f37
+  style B1 fill:#ddf4ff,stroke:#0969da
+  style B2 fill:#ddf4ff,stroke:#0969da
+</div>
+</div>
+
+<h2>2. RAG Workflow 执行细节</h2>
+
+<div class="card">
+<h3>chat_engine.py 内部流程</h3>
+
+<ol>
+  <li><strong>Query Rewrite</strong>：调用 LLM 将口语化查询转为语义改写文本，同时输出 <code>intent</code> 和 <code>complexity</code>。改写文本与原问题都会进入 Trace。</li>
+  <li><strong>路由分配</strong>：根据 intent 选择对应的专业化 Agent（ApiGuide/Faq/Concept），每个 Agent 有独立的 Prompt 模板。</li>
+  <li><strong>检索</strong>：并行向 ES 发出 BM25 和 dense_vector 查询，获取各 Top-K 候选。</li>
+  <li><strong>RRF 融合</strong>：对不同排序列表使用 Reciprocal Rank Fusion 合并。</li>
+  <li><strong>Reranker 精排</strong>（可选）：Qwen3-Reranker 逐对打分，输出归一化相关度。</li>
+  <li><strong>LLM 生成</strong>：将精选上下文 + 版本化 Prompt + 用户问题发送到 LLM。采用 SSE 流式返回。</li>
+  <li><strong>Trace 写入</strong>：每个节点作为独立 Span 写入 Trace，含耗时和输入输出摘要。</li>
+</ol>
+</div>
+
+<div class="card">
+<h3>对话与证据 Trace 界面</h3>
+<img class="screenshot" src="image/对话与证据.jpg" alt="对话与证据 Trace 界面" loading="lazy">
+<p>界面左侧为对话区（SSE 流式输出），右侧 Trace 面板展示每个检索节点的候选来源、召回通道和原始分数。</p>
+</div>
+
+<h2>3. Diagnostic Agent 执行细节</h2>
+
+<div class="card">
+<h3>HITL（Human-in-the-Loop）暂停/恢复机制</h3>
+
+<div class="mermaid">
+sequenceDiagram
+  actor U as 👤 用户
+  participant API as FastAPI
+  participant Graph as LangGraph
+  participant CK as Redis Checkpoint
+
+  U->>API: "我的设备离线了"
+  API->>Graph: 启动诊断图
+  Graph->>Graph: Classify → Extract Params
+  Graph->>Graph: 检测: device_id 缺失
+  Graph->>CK: save_checkpoint(state, "hitl_form")
+  Graph-->>API: SSE: {type:"hitl", fields:[{device_id, product_key}]}
+  API-->>U: 渲染表单
+
+  U->>U: 填写 device_id="dev_001"
+  U->>API: POST /api/chat/resume {device_id:"dev_001"}
+  API->>CK: load_checkpoint(session_id)
+  CK-->>API: 恢复状态（含已有上下文）
+  API->>Graph: 注入参数，继续执行
+  Graph->>Graph: Plan → Execute(parallel) → Merge → Diagnose
+  Graph-->>API: SSE: 诊断报告
+  API-->>U: 显示离线原因与建议
+</div>
+
+<p><strong>关键设计</strong>：</p>
+<ul>
+  <li>LangGraph 的 Checkpoint 机制由 Redis 持久化，支持跨请求恢复</li>
+  <li>即使服务重启，Checkpoint 仍可从 Redis 恢复</li>
+  <li>恢复时不仅恢复表单数据，还包括已有的检索结果和中间状态</li>
+  <li>并行工具执行（知识检索 ‖ IoTDA 查询）在单步内完成，Trace 中记录为兄弟 Span</li>
+</ul>
+</div>
+
+<h2>4. SSE 流式响应协议</h2>
+
+<div class="card">
+<h3>Server-Sent Events 事件类型</h3>
+
+<table>
+  <tr><th>事件类型</th><th>方向</th><th>说明</th></tr>
+  <tr><td><code>token</code></td><td>Server → Client</td><td>流式 LLM 生成的单个文本片段</td></tr>
+  <tr><td><code>hitl_form</code></td><td>Server → Client</td><td>Agent 暂停，需要用户补全参数（字段定义）</td></tr>
+  <tr><td><code>trace_start</code></td><td>Server → Client</td><td>Trace Run 创建，含 run_id</td></tr>
+  <tr><td><code>trace_update</code></td><td>Server → Client</td><td>新 Span 完成，前端实时更新 Trace 面板</td></tr>
+  <tr><td><code>done</code></td><td>Server → Client</td><td>流结束，含完整 answer + trace_id</td></tr>
+  <tr><td><code>error</code></td><td>Server → Client</td><td>错误终止</td></tr>
+  <tr><td><code>resume</code></td><td>Client → Server</td><td>用户提交表单，携带补充参数</td></tr>
+  <tr><td><code>feedback</code></td><td>Client → Server</td><td>用户提交对答案的评价</td></tr>
+</table>
+</div>
+
+<h2>5. 反馈事件流</h2>
+
+<div class="card">
+<div class="mermaid">
+flowchart LR
+  F["👤 用户负反馈"] --> API["POST /api/feedback"]
+  API --> TXN["SQLite 事务<br/>feedback + outbox 同事务"]
+  TXN --> OUTBOX["event_outbox 表<br/>status: pending"]
+  OUTBOX --> PUB["后台 Publisher<br/>批量发布到 Kafka"]
+  PUB --> KAFKA["📨 Kafka Topic<br/>iotrag.flywheel.events.v1"]
+  KAFKA --> CONSUMER["Worker Consumer<br/>Inbox 去重"]
+  CONSUMER --> ANALYSIS["异步分析<br/>不阻塞在线问答"]
+
+  style KAFKA fill:#faf0ff,stroke:#8250df
+  style OUTBOX fill:#fff8c5,stroke:#9a6700
+</div>
+<p>反馈先写入 SQLite Outbox 表（与业务记录同一事务），后台发布器异步发送到 Kafka。这样 Kafka 暂时不可用也不会丢反馈，更不会拖慢在线问答。</p>
+</div>
+
+<div class="footer"><p>IoTRAG — 运行时链路 | <a href="index.html">← 返回目录</a></p></div>
+</main>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});hljs.highlightAll();
+function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');h.setAttribute('data-theme',c==='dark'?'':'dark');localStorage.setItem('iotrag-theme',c==='dark'?'':'dark')}
+(function(){const s=localStorage.getItem('iotrag-theme');if(s)document.documentElement.setAttribute('data-theme',s)})();
+</script>
+</body>
+</html>

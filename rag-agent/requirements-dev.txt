@@ -1,0 +1,3 @@
+-r requirements-ml.txt
+pytest>=8.0.0,<10.0.0
+ruff>=0.12.0,<1.0.0

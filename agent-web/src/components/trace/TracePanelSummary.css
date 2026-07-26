@@ -1,0 +1,32 @@
+.trace-viz-head > div:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.trace-viz-head > .trace-head-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trace-head-summary .ant-tag { margin: 0; }
+
+.trace-total-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border: 1px solid #dfe5e1;
+  border-radius: 7px;
+  background: #f7f9f8;
+  color: #707773;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.trace-total-time b {
+  color: #27302c;
+  font: 700 10px/1.2 "IBM Plex Mono", monospace;
+}
+
+.trace-total-time svg { color: var(--trace-green); }

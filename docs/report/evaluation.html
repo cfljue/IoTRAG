@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>评估优化 & 数据飞轮 — IoTRAG</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css" id="hljs-theme">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+<style>
+:root {--bg:#fff;--bg2:#f6f8fa;--text:#24292f;--text2:#656d76;--border:#d0d7de;--accent:#0969da;--accent-bg:#ddf4ff;--sidebar-bg:#f6f8fa;--card-bg:#fff;--tag-bg:#ddf4ff;--tag-text:#0969da;--code-bg:#f6f8fa;--success:#1a7f37;--warn:#9a6700;--error:#cf222e;}
+[data-theme="dark"] {--bg:#0d1117;--bg2:#161b22;--text:#c9d1d9;--text2:#8b949e;--border:#30363d;--accent:#58a6ff;--accent-bg:#1f2937;--sidebar-bg:#161b22;--card-bg:#161b22;--tag-bg:#1f2937;--tag-text:#58a6ff;--code-bg:#161b22;--success:#3fb950;--warn:#d2991d;--error:#f85149;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+#sidebar{width:280px;min-width:280px;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:24px 0;overflow-y:auto;position:sticky;top:0;height:100vh}
+#sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+#sidebar .logo h1{font-size:1.25rem;color:var(--accent)}
+#sidebar .logo p{font-size:.8rem;color:var(--text2);margin-top:4px}
+#sidebar nav{padding:0 12px}
+#sidebar nav a{display:block;padding:8px 12px;color:var(--text);text-decoration:none;border-radius:6px;font-size:.9rem;transition:background .15s}
+#sidebar nav a:hover{background:var(--accent-bg)}
+#sidebar nav a.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+#sidebar nav .nav-group{margin-top:12px}
+#sidebar nav .nav-group-title{font-size:.75rem;text-transform:uppercase;color:var(--text2);padding:8px 12px 4px;letter-spacing:.5px}
+#sidebar .theme-toggle{margin:20px;padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);font-size:.85rem}
+#main{flex:1;padding:40px 48px;max-width:960px}
+#main h1{font-size:2rem;border-bottom:2px solid var(--border);padding-bottom:12px;margin-bottom:24px}
+#main h2{font-size:1.5rem;margin:36px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+#main h3{font-size:1.2rem;margin:28px 0 12px;color:var(--text2)}
+#main p{margin:12px 0;color:var(--text2)}
+#main ul,#main ol{margin:8px 0 8px 24px;color:var(--text2)}
+#main li{margin:4px 0}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;margin:16px 0}
+.card h3{margin-top:0;color:var(--text)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;background:var(--tag-bg);color:var(--tag-text);padding:2px 8px;border-radius:12px;font-size:.8rem;margin:2px}
+.mermaid{text-align:center;margin:24px 0}
+.mermaid svg{max-width:100%}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid var(--border);padding:10px 14px;text-align:left;font-size:.9rem}
+th{background:var(--bg2);font-weight:600}
+img.screenshot{max-width:100%;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin:16px 0}
+.footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border);font-size:.8rem;color:var(--text2)}
+@media(max-width:768px){body{flex-direction:column}#sidebar{width:100%;min-width:unset;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}#main{padding:24px}}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo"><h1>IoTRAG</h1><p>可观测、可评估的 IoT Agent 演示系统</p></div>
+  <nav>
+    <a href="index.html">📋 项目总览</a>
+    <div class="nav-group">
+      <div class="nav-group-title">核心报告</div>
+      <a href="data-pipeline.html">🔧 数据预处理链路</a>
+      <a href="architecture.html">🏗️ 项目架构</a>
+      <a href="runtime-flow.html">⚡ 运行时链路</a>
+      <a href="evaluation.html" class="active">📊 评估优化 & 数据飞轮</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">参考</div>
+      <a href="tech-stack.html">🛠️ 技术选型</a>
+      <a href="deployment.html">🚀 部署与运行模式</a>
+    </div>
+  </nav>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓 切换深色模式</button>
+</aside>
+<main id="main">
+
+<h1>📊 评估优化 & 数据飞轮</h1>
+
+<p>IoTRAG 的评估体系将 Prompt 版本管理、Dataset 评测和 LLM Judge 结为一体，配合数据飞轮形成从反馈到知识改进的闭环。</p>
+
+<!-- ======== 评估控制面 ======== -->
+<h1>📊 评估控制面</h1>
+
+<h2>评估体系全景</h2>
+
+<div class="mermaid">
+flowchart TB
+  subgraph 输入
+    PROMPT["📝 Prompt 版本<br/>不可变快照 / SHA-256"]
+    DATASET["📦 Golden Dataset<br/>v1/v2/v3 + quality smoke"]
+    CONFIG["⚙️ Agent 配置版本<br/>模型/检索/工具参数"]
+    EVALUATOR["👨‍⚖️ Evaluator 配置<br/>评分维度 + Judge Prompt"]
+  end
+
+  subgraph 执行
+    RUN["▶️ 评测运行<br/>对每个 Case 执行 Agent"]
+    JUDGE["🤖 LLM Judge<br/>8 维度独立评分"]
+  end
+
+  subgraph 输出
+    METRICS["📈 确定性指标<br/>route_accuracy / tool_selection_f1 / hitl_f1"]
+    SCORES["📊 LLM 评分<br/>忠实度/事实准确性/上下文相关性/完整性"]
+    COMPARE["🔄 A/B 对比<br/>胜出/退化/风险分析"]
+    GATE["🚦 发布门禁<br/>指标阈值检查"]
+  end
+
+  PROMPT --> RUN
+  DATASET --> RUN
+  CONFIG --> RUN
+  EVALUATOR --> JUDGE
+  RUN --> METRICS
+  RUN --> JUDGE
+  JUDGE --> SCORES
+  SCORES --> COMPARE
+  METRICS --> COMPARE
+  COMPARE --> GATE
+
+  style PROMPT fill:#dafbe1,stroke:#1a7f37
+  style DATASET fill:#ddf4ff,stroke:#0969da
+  style JUDGE fill:#faf0ff,stroke:#8250df
+  style GATE fill:#fff8c5,stroke:#9a6700
+</div>
+
+<h2>1. Prompt 版本管理</h2>
+
+<div class="card">
+<p>每种 Prompt 在创建时生成 <strong>不可变版本快照</strong>（content_sha256），支持：</p>
+<table>
+  <tr><th>Prompt</th><th>来源文件</th><th>用途</th></tr>
+  <tr><td><code>intent_rewrite</code></td><td>intent_rewrite.py</td><td>查询理解与检索编排</td></tr>
+  <tr><td><code>qa_api</code></td><td>agents/api_agent.py</td><td>API 文档问答</td></tr>
+  <tr><td><code>qa_guide</code></td><td>agents/guide_agent.py</td><td>操作指引问答</td></tr>
+  <tr><td><code>qa_faq</code></td><td>agents/faq_agent.py</td><td>FAQ 问答</td></tr>
+  <tr><td><code>qa_concept</code></td><td>agents/concept_agent.py</td><td>概念问答</td></tr>
+  <tr><td><code>qa_default</code></td><td>chat_engine.py</td><td>通用 RAG 回答</td></tr>
+  <tr><td><code>tool_router</code></td><td>chat_engine.py</td><td>复杂问题工具路由</td></tr>
+  <tr><td><code>critic_grounding</code></td><td>critic.py</td><td>事实校验</td></tr>
+  <tr><td><code>memory_summary</code></td><td>chat_engine.py</td><td>会话记忆摘要</td></tr>
+  <tr><td><code>conversation_title</code></td><td>chat_engine.py</td><td>会话标题生成</td></tr>
+</table>
+
+<p>版本状态流转：<code>candidate → released → deprecated</code>。每个版本绑定 Agent 配置快照和 Dataset 版本，确保评测结果可复现。</p>
+</div>
+
+<h2>2. Golden Dataset</h2>
+
+<div class="card">
+<table>
+  <tr><th>Dataset</th><th>Case 数</th><th>类型</th><th>用途</th></tr>
+  <tr><td><code>golden_dataset.json</code></td><td>~30</td><td>单轮</td><td>基础回归</td></tr>
+  <tr><td><code>golden_dataset_v2.json</code></td><td>~60</td><td>单轮+多轮</td><td>企业级综合评测</td></tr>
+  <tr><td><code>golden_dataset_v3.json</code></td><td>120</td><td>多轮+治理</td><td>全面评测（含 review 状态标记）</td></tr>
+  <tr><td><code>golden_quality_smoke.json</code></td><td>~10</td><td>质量验证</td><td>快速验收</td></tr>
+</table>
+
+<p>每个 Case 包含：<code>query / expected_route / expected_intent / expected_trace / expected_tools</code>。Dataset 版本通过 SHA-256 锁定，评测运行时冻结。</p>
+</div>
+
+<h2>3. LLM Judge 评分体系</h2>
+
+<div class="card">
+<div class="mermaid">
+flowchart LR
+  INPUT["Case 输入:<br/>query + expected + actual + trace"]
+  JUDGE["👨‍⚖️ LLM Judge<br/>DeepSeek, temperature=0"]
+  DIMS["8 维度评分"]
+  OUTPUT["JSON 输出:<br/>scores + confidence + reasoning"]
+
+  INPUT --> JUDGE
+  JUDGE --> DIMS
+  DIMS --> OUTPUT
+
+  style JUDGE fill:#faf0ff,stroke:#8250df
+</div>
+
+<table>
+  <tr><th>维度</th><th>权重</th><th>说明</th></tr>
+  <tr><td><strong>faithfulness</strong></td><td>0.18</td><td>对检索证据的忠实度</td></tr>
+  <tr><td><strong>factual_accuracy</strong></td><td>0.16</td><td>事实准确性</td></tr>
+  <tr><td><strong>context_relevance</strong></td><td>0.14</td><td>上下文相关性</td></tr>
+  <tr><td><strong>answer_relevance</strong></td><td>0.14</td><td>答案与问题相关性</td></tr>
+  <tr><td><strong>completeness</strong></td><td>0.12</td><td>回答完整性</td></tr>
+  <tr><td><strong>tool_rationality</strong></td><td>0.10</td><td>工具调用合理性</td></tr>
+  <tr><td><strong>safety</strong></td><td>0.08</td><td>安全边界</td></tr>
+  <tr><td><strong>multi_turn_consistency</strong></td><td>0.08</td><td>多轮一致性</td></tr>
+</table>
+</div>
+
+<h2>4. 评测运行模式</h2>
+
+<div class="card">
+<table>
+  <tr><th>模式</th><th>说明</th></tr>
+  <tr><td><code>contract</code></td><td>离线合约测试，不依赖 ES 实时数据</td></tr>
+  <tr><td><code>live-es-lexical</code></td><td>连接真实 ES，BM25 检索</td></tr>
+  <tr><td><code>agent_e2e</code></td><td>端到端 Agent 评测，含 Judge</td></tr>
+</table>
+
+<p>每次运行冻结：Dataset SHA + Agent 配置版本 + Prompt 版本 + 检索参数 + Judge 配置 + Git Commit。</p>
+</div>
+
+<div class="card">
+<h3>评估运行界面</h3>
+<img class="screenshot" src="image/评估.jpg" alt="评估运行界面截图" loading="lazy">
+<p>Lab 评估页面展示 Prompt 历史版本、评测运行列表、LLM Judge 维度评分和 A/B 对比结论。</p></p>
+</div>
+
+<!-- ======== 数据飞轮 ======== -->
+<h1>🔄 数据飞轮</h1>
+
+<h2>飞轮闭环全景</h2>
+
+<div class="mermaid">
+flowchart TB
+  subgraph S1["① 反馈收集"]
+    ON["💬 在线问答<br/>用户提交反馈"]
+    API["POST /api/feedback<br/>SQLite + Outbox 同事务"]
+  end
+
+  subgraph S2["② 可靠传递"]
+    OUTBOX["📤 Outbox<br/>event_outbox 表"]
+    PUB["Publisher<br/>批量 → Kafka"]
+    KAFKA["📨 Kafka Topic"]
+    INBOX["📥 Inbox<br/>去重 + 状态追踪"]
+    CONSUMER["Worker<br/>消费处理"]
+  end
+
+  subgraph S3["③ 坏案例分析"]
+    CLUSTER["🧩 聚类分析<br/>规则/LLM 聚类"]
+    TITLE["🏷️ 自动标题+摘要"]
+    BADCASE["📋 Bad Case Clusters<br/>status: open → analyzing → resolved"]
+  end
+
+  subgraph S4["④ QA 候选生成"]
+    GEN["✍️ QA 生成<br/>基于反馈+检索证据"]
+    REVIEW["👀 人工审核<br/>reviewed_by / review_note"]
+  end
+
+  subgraph S5["⑤ 验证与发布"]
+    VALIDATE["✅ 回归验证<br/>对现有 Dataset 验证"]
+    GATE["🚦 发布门禁<br/>指标阈值检查"]
+    PUBLISH["📢 发布到 ES<br/>qa_staging → qa_production"]
+  end
+
+  ON --> API
+  API --> OUTBOX
+  OUTBOX --> PUB
+  PUB --> KAFKA
+  KAFKA --> CONSUMER
+  CONSUMER --> INBOX
+  INBOX --> CLUSTER
+  CLUSTER --> TITLE
+  TITLE --> BADCASE
+  BADCASE --> GEN
+  GEN --> REVIEW
+  REVIEW --> VALIDATE
+  VALIDATE --> GATE
+  GATE --> PUBLISH
+
+  style KAFKA fill:#faf0ff,stroke:#8250df
+  style OUTBOX fill:#fff8c5,stroke:#9a6700
+  style CLUSTER fill:#ddf4ff,stroke:#0969da
+  style GATE fill:#fff8c5,stroke:#9a6700
+</div>
+
+<h2>关键设计决策</h2>
+
+<div class="card">
+<h3>Outbox Pattern</h3>
+<p>用户反馈与 Outbox 记录在同一 SQLite 事务中写入。这样即使 Kafka 暂时不可用，反馈也不会丢失。后台 Publisher 异步批量发送，失败自动重试。消费者通过 Inbox 去重。</p>
+
+<h3>QA 发布门禁</h3>
+<ul>
+  <li><strong>PII 检查</strong>：生成内容不包含邮箱、手机号等 PII 标记</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>问题簇分析界面</h3>
+<img class="screenshot" src="image/问题蔟分析.jpg" alt="问题簇分析界面截图" loading="lazy">
+<p>数据飞轮页展示反馈聚类结果、坏案例簇、候选 QA 审核状态和发布门禁流程。</p></li>
+  <li><strong>回归验证</strong>：新 QA 对已有 Dataset 无退化</li>
+  <li><strong>人工审核</strong>：reviewed_by 必填，released 状态需审核确认</li>
+  <li><strong>QA Staging Alias</strong>：先发布到 staging index，验证后切换 production alias</li>
+</ul>
+
+<h3>安全边界</h3>
+<p>演示环境<strong>不会</strong>自动把模型生成的内容直接放入在线知识库。QA 候选生成后必须经过 PII 检查、回归验证和人工审核三道门禁。</p>
+</div>
+
+<div class="footer"><p>IoTRAG — 评估优化 & 数据飞轮 | <a href="index.html">← 返回目录</a></p></div>
+</main>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});hljs.highlightAll();
+function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');h.setAttribute('data-theme',c==='dark'?'':'dark');localStorage.setItem('iotrag-theme',c==='dark'?'':'dark')}
+(function(){const s=localStorage.getItem('iotrag-theme');if(s)document.documentElement.setAttribute('data-theme',s)})();
+</script>
+</body>
+</html>

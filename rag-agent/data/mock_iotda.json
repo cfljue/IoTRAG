@@ -1,0 +1,383 @@
+{
+  "products": [
+    {
+      "product_key": "pk_demo_factory",
+      "product_name": "智能工厂环境传感器",
+      "node_type": "device",
+      "auth_type": "device_secret",
+      "status": "active"
+    },
+    {
+      "product_key": "pk_demo_gateway",
+      "product_name": "边缘网关",
+      "node_type": "gateway",
+      "auth_type": "device_secret",
+      "status": "active"
+    },
+    {
+      "product_key": "pk_demo_camera",
+      "product_name": "工业视觉摄像头",
+      "node_type": "device",
+      "auth_type": "x509",
+      "status": "active"
+    }
+  ],
+  "devices": [
+    {
+      "device_id": "iot-device-001",
+      "device_name": "device-001",
+      "product_key": "pk_demo_factory",
+      "status": "offline",
+      "active": true,
+      "firmware_version": "1.4.2",
+      "last_online_at": "2026-07-16T09:20:00Z",
+      "last_offline_at": "2026-07-16T09:21:12Z",
+      "tags": {"line": "A", "location": "workshop-1"}
+    },
+    {
+      "device_id": "iot-device-002",
+      "device_name": "device-online",
+      "product_key": "pk_demo_factory",
+      "status": "online",
+      "active": true,
+      "firmware_version": "1.5.0",
+      "last_online_at": "2026-07-16T10:00:00Z",
+      "last_offline_at": null,
+      "tags": {"line": "B", "location": "workshop-1"}
+    },
+    {
+      "device_id": "iot-device-003",
+      "device_name": "device-shadow-lag",
+      "product_key": "pk_demo_factory",
+      "status": "online",
+      "active": true,
+      "firmware_version": "1.3.8",
+      "last_online_at": "2026-07-16T09:58:00Z",
+      "last_offline_at": "2026-07-16T08:12:00Z",
+      "tags": {"line": "A", "location": "workshop-2"}
+    },
+    {
+      "device_id": "iot-device-004",
+      "device_name": "sensor-temp-01",
+      "product_key": "pk_demo_factory",
+      "status": "online",
+      "active": true,
+      "firmware_version": "1.5.0",
+      "last_online_at": "2026-07-16T10:02:00Z",
+      "last_offline_at": null,
+      "tags": {"line": "A", "location": "warehouse"}
+    },
+    {
+      "device_id": "iot-device-005",
+      "device_name": "sensor-auth-failed-02",
+      "product_key": "pk_demo_factory",
+      "status": "offline",
+      "active": true,
+      "firmware_version": "1.4.1",
+      "last_online_at": "2026-07-15T18:20:00Z",
+      "last_offline_at": "2026-07-15T18:21:30Z",
+      "tags": {"line": "C", "location": "workshop-1"}
+    },
+    {
+      "device_id": "iot-device-006",
+      "device_name": "gateway-flapping-01",
+      "product_key": "pk_demo_gateway",
+      "status": "offline",
+      "active": true,
+      "firmware_version": "3.2.0",
+      "last_online_at": "2026-07-16T09:54:10Z",
+      "last_offline_at": "2026-07-16T09:55:02Z",
+      "tags": {"line": "A", "location": "edge-room"}
+    },
+    {
+      "device_id": "iot-device-007",
+      "device_name": "gateway-online-01",
+      "product_key": "pk_demo_gateway",
+      "status": "online",
+      "active": true,
+      "firmware_version": "3.2.1",
+      "last_online_at": "2026-07-16T10:01:12Z",
+      "last_offline_at": "2026-07-14T02:11:00Z",
+      "tags": {"line": "B", "location": "edge-room"}
+    },
+    {
+      "device_id": "iot-device-008",
+      "device_name": "device-inactive-01",
+      "product_key": "pk_demo_factory",
+      "status": "inactive",
+      "active": false,
+      "firmware_version": null,
+      "last_online_at": null,
+      "last_offline_at": null,
+      "tags": {"line": "D", "location": "staging"}
+    },
+    {
+      "device_id": "iot-device-009",
+      "device_name": "rule-forward-fail-01",
+      "product_key": "pk_demo_factory",
+      "status": "online",
+      "active": true,
+      "firmware_version": "1.5.0",
+      "last_online_at": "2026-07-16T09:59:00Z",
+      "last_offline_at": null,
+      "tags": {"line": "B", "location": "workshop-2"}
+    },
+    {
+      "device_id": "iot-device-010",
+      "device_name": "ota-stuck-01",
+      "product_key": "pk_demo_camera",
+      "status": "online",
+      "active": true,
+      "firmware_version": "2.0.1",
+      "last_online_at": "2026-07-16T09:57:00Z",
+      "last_offline_at": null,
+      "tags": {"line": "C", "location": "quality-inspection"}
+    },
+    {
+      "device_id": "iot-device-011",
+      "device_name": "shadow-lag-02",
+      "product_key": "pk_demo_factory",
+      "status": "online",
+      "active": true,
+      "firmware_version": "1.3.7",
+      "last_online_at": "2026-07-16T09:56:00Z",
+      "last_offline_at": null,
+      "tags": {"line": "D", "location": "workshop-2"}
+    },
+    {
+      "device_id": "iot-device-012",
+      "device_name": "message-drop-01",
+      "product_key": "pk_demo_factory",
+      "status": "online",
+      "active": true,
+      "firmware_version": "1.5.0",
+      "last_online_at": "2026-07-16T10:00:30Z",
+      "last_offline_at": null,
+      "tags": {"line": "A", "location": "workshop-1"}
+    }
+  ],
+  "shadows": {
+    "iot-device-001": {
+      "desired": {"version": 3, "properties": {"report_interval": 30}},
+      "reported": {"version": 3, "properties": {"report_interval": 30}},
+      "updated_at": "2026-07-16T09:20:30Z"
+    },
+    "iot-device-002": {
+      "desired": {"version": 5, "properties": {"report_interval": 10}},
+      "reported": {"version": 5, "properties": {"report_interval": 10}},
+      "updated_at": "2026-07-16T09:59:40Z"
+    },
+    "iot-device-003": {
+      "desired": {"version": 8, "properties": {"report_interval": 10}},
+      "reported": {"version": 5, "properties": {"report_interval": 60}},
+      "updated_at": "2026-07-16T09:30:00Z"
+    },
+    "iot-device-004": {
+      "desired": {"version": 2, "properties": {"report_interval": 30}},
+      "reported": {"version": 2, "properties": {"report_interval": 30}},
+      "updated_at": "2026-07-16T10:01:40Z"
+    },
+    "iot-device-005": {
+      "desired": {"version": 1, "properties": {"report_interval": 30}},
+      "reported": {"version": 1, "properties": {"report_interval": 30}},
+      "updated_at": "2026-07-15T18:20:10Z"
+    },
+    "iot-device-006": {
+      "desired": {"version": 6, "properties": {"heartbeat": 60}},
+      "reported": {"version": 6, "properties": {"heartbeat": 60}},
+      "updated_at": "2026-07-16T09:54:20Z"
+    },
+    "iot-device-007": {
+      "desired": {"version": 9, "properties": {"heartbeat": 30}},
+      "reported": {"version": 9, "properties": {"heartbeat": 30}},
+      "updated_at": "2026-07-16T10:01:30Z"
+    },
+    "iot-device-008": {
+      "desired": {"version": 0, "properties": {}},
+      "reported": {"version": 0, "properties": {}},
+      "updated_at": "2026-07-10T08:00:00Z"
+    },
+    "iot-device-009": {
+      "desired": {"version": 4, "properties": {"report_interval": 15}},
+      "reported": {"version": 4, "properties": {"report_interval": 15}},
+      "updated_at": "2026-07-16T09:59:20Z"
+    },
+    "iot-device-010": {
+      "desired": {"version": 7, "properties": {"target_firmware": "2.1.0"}},
+      "reported": {"version": 7, "properties": {"target_firmware": "2.1.0"}},
+      "updated_at": "2026-07-16T09:50:00Z"
+    },
+    "iot-device-011": {
+      "desired": {"version": 12, "properties": {"report_interval": 10}},
+      "reported": {"version": 8, "properties": {"report_interval": 60}},
+      "updated_at": "2026-07-16T09:40:00Z"
+    },
+    "iot-device-012": {
+      "desired": {"version": 3, "properties": {"qos": 1}},
+      "reported": {"version": 3, "properties": {"qos": 1}},
+      "updated_at": "2026-07-16T10:00:40Z"
+    }
+  },
+  "events": {
+    "iot-device-001": [
+      {
+        "event_id": "event-001",
+        "type": "offline",
+        "occurred_at": "2026-07-16T09:21:12Z",
+        "summary": "设备连接断开"
+      },
+      {
+        "event_id": "event-002",
+        "type": "connect_rejected",
+        "occurred_at": "2026-07-16T09:22:03Z",
+        "summary": "MQTT 连接认证失败"
+      }
+    ],
+    "iot-device-002": [
+      {
+        "event_id": "event-003",
+        "type": "online",
+        "occurred_at": "2026-07-16T10:00:00Z",
+        "summary": "设备连接成功"
+      }
+    ],
+    "iot-device-003": [
+      {
+        "event_id": "event-004",
+        "type": "shadow_update_timeout",
+        "occurred_at": "2026-07-16T09:45:00Z",
+        "summary": "设备影子期望属性在超时时间内未同步"
+      }
+    ],
+    "iot-device-004": [
+      {"event_id": "event-005", "type": "online", "occurred_at": "2026-07-16T10:02:00Z", "summary": "设备连接正常"}
+    ],
+    "iot-device-005": [
+      {"event_id": "event-006", "type": "connect_rejected", "occurred_at": "2026-07-16T09:48:00Z", "summary": "一型一密动态注册校验失败"}
+    ],
+    "iot-device-006": [
+      {"event_id": "event-007", "type": "online", "occurred_at": "2026-07-16T09:53:10Z", "summary": "网关恢复连接"},
+      {"event_id": "event-008", "type": "offline", "occurred_at": "2026-07-16T09:55:02Z", "summary": "心跳超时导致连接断开"},
+      {"event_id": "event-009", "type": "online", "occurred_at": "2026-07-16T09:56:01Z", "summary": "网关再次连接"},
+      {"event_id": "event-010", "type": "offline", "occurred_at": "2026-07-16T09:57:05Z", "summary": "心跳再次超时"}
+    ],
+    "iot-device-007": [
+      {"event_id": "event-011", "type": "online", "occurred_at": "2026-07-16T10:01:12Z", "summary": "网关运行正常"}
+    ],
+    "iot-device-008": [],
+    "iot-device-009": [
+      {"event_id": "event-012", "type": "message_forward_failed", "occurred_at": "2026-07-16T09:59:30Z", "summary": "规则引擎向下游服务转发失败"}
+    ],
+    "iot-device-010": [
+      {"event_id": "event-013", "type": "ota_progress_timeout", "occurred_at": "2026-07-16T09:52:00Z", "summary": "OTA 任务进度停留在 60%"}
+    ],
+    "iot-device-011": [
+      {"event_id": "event-014", "type": "shadow_update_timeout", "occurred_at": "2026-07-16T09:50:00Z", "summary": "设备未同步最新影子版本"}
+    ],
+    "iot-device-012": [
+      {"event_id": "event-015", "type": "message_publish", "occurred_at": "2026-07-16T10:00:45Z", "summary": "设备发布 QoS 1 消息"}
+    ]
+  },
+  "logs": {
+    "iot-device-001": [
+      {
+        "log_id": "log-001",
+        "level": "error",
+        "category": "authentication",
+        "occurred_at": "2026-07-16T09:22:03Z",
+        "code": "IOT_AUTH_SIGNATURE_MISMATCH",
+        "message": "设备签名校验失败，连接被拒绝"
+      },
+      {
+        "log_id": "log-002",
+        "level": "error",
+        "category": "authentication",
+        "occurred_at": "2026-07-16T09:23:03Z",
+        "code": "IOT_AUTH_SIGNATURE_MISMATCH",
+        "message": "设备签名校验失败，连接被拒绝"
+      }
+    ],
+    "iot-device-002": [
+      {
+        "log_id": "log-003",
+        "level": "info",
+        "category": "connection",
+        "occurred_at": "2026-07-16T10:00:00Z",
+        "code": "IOT_CONNECT_SUCCESS",
+        "message": "MQTT 连接建立成功"
+      }
+    ],
+    "iot-device-003": [
+      {
+        "log_id": "log-004",
+        "level": "warning",
+        "category": "shadow",
+        "occurred_at": "2026-07-16T09:45:00Z",
+        "code": "IOT_SHADOW_REPORT_TIMEOUT",
+        "message": "设备未在超时时间内上报最新影子版本"
+      }
+    ],
+    "iot-device-004": [
+      {"log_id": "log-005", "level": "info", "category": "telemetry", "occurred_at": "2026-07-16T10:02:10Z", "code": "IOT_PROPERTY_REPORT_SUCCESS", "message": "温度属性上报成功"}
+    ],
+    "iot-device-005": [
+      {"log_id": "log-006", "level": "error", "category": "authentication", "occurred_at": "2026-07-16T09:48:00Z", "code": "IOT_DYNAMIC_REGISTER_AUTH_FAILED", "message": "一型一密动态注册凭据校验失败"},
+      {"log_id": "log-007", "level": "error", "category": "authentication", "occurred_at": "2026-07-16T09:49:00Z", "code": "IOT_DYNAMIC_REGISTER_AUTH_FAILED", "message": "重复注册请求被拒绝"}
+    ],
+    "iot-device-006": [
+      {"log_id": "log-008", "level": "warning", "category": "connection", "occurred_at": "2026-07-16T09:55:02Z", "code": "IOT_MQTT_KEEPALIVE_TIMEOUT", "message": "连续两个心跳周期未收到 PINGREQ"},
+      {"log_id": "log-009", "level": "warning", "category": "network", "occurred_at": "2026-07-16T09:57:05Z", "code": "IOT_NETWORK_UNSTABLE", "message": "连接 RTT 波动超过阈值"}
+    ],
+    "iot-device-007": [
+      {"log_id": "log-010", "level": "info", "category": "connection", "occurred_at": "2026-07-16T10:01:12Z", "code": "IOT_CONNECT_SUCCESS", "message": "网关 MQTT 连接稳定"}
+    ],
+    "iot-device-008": [
+      {"log_id": "log-011", "level": "warning", "category": "lifecycle", "occurred_at": "2026-07-10T08:00:00Z", "code": "IOT_DEVICE_NOT_ACTIVATED", "message": "设备已注册但从未完成首次连接激活"}
+    ],
+    "iot-device-009": [
+      {"log_id": "log-012", "level": "error", "category": "rule_engine", "occurred_at": "2026-07-16T09:59:30Z", "code": "IOT_RULE_DESTINATION_UNAVAILABLE", "message": "规则引擎下游 HTTP 服务返回 503"}
+    ],
+    "iot-device-010": [
+      {"log_id": "log-013", "level": "warning", "category": "ota", "occurred_at": "2026-07-16T09:52:00Z", "code": "IOT_OTA_PROGRESS_TIMEOUT", "message": "OTA 下载进度 10 分钟未更新，当前进度 60%"}
+    ],
+    "iot-device-011": [
+      {"log_id": "log-014", "level": "warning", "category": "shadow", "occurred_at": "2026-07-16T09:50:00Z", "code": "IOT_SHADOW_REPORT_TIMEOUT", "message": "reported 版本落后 desired 版本 4 个版本"}
+    ],
+    "iot-device-012": [
+      {"log_id": "log-015", "level": "error", "category": "message", "occurred_at": "2026-07-16T10:00:48Z", "code": "IOT_QOS1_ACK_TIMEOUT", "message": "QoS 1 消息未在超时时间内收到 PUBACK"}
+    ]
+  },
+  "demo_cases": [
+    {"case_id": "normal_online", "device_name": "device-online", "question": "查询 device-online 当前状态", "expected": "设备在线且连接正常"},
+    {"case_id": "auth_signature_failed", "device_name": "device-001", "question": "诊断 device-001 为什么离线", "expected": "MQTT 签名或三元组不一致"},
+    {"case_id": "dynamic_register_failed", "device_name": "sensor-auth-failed-02", "question": "排查 sensor-auth-failed-02 无法激活的原因", "expected": "一型一密动态注册认证失败"},
+    {"case_id": "network_flapping", "device_name": "gateway-flapping-01", "question": "诊断 gateway-flapping-01 为什么频繁掉线", "expected": "心跳超时与网络波动"},
+    {"case_id": "device_inactive", "device_name": "device-inactive-01", "question": "查询 device-inactive-01 为什么一直未激活", "expected": "设备从未完成首次连接"},
+    {"case_id": "shadow_lag", "device_name": "device-shadow-lag", "question": "诊断 device-shadow-lag 影子配置为什么没有生效", "expected": "reported 版本落后 desired"},
+    {"case_id": "shadow_lag_second", "device_name": "shadow-lag-02", "question": "排查 shadow-lag-02 的设备影子异常", "expected": "reported 版本落后四个版本"},
+    {"case_id": "rule_forward_failed", "device_name": "rule-forward-fail-01", "question": "诊断 rule-forward-fail-01 数据为什么没有转发到下游", "expected": "规则引擎下游服务 503"},
+    {"case_id": "ota_stuck", "device_name": "ota-stuck-01", "question": "诊断 ota-stuck-01 OTA 为什么卡在 60%", "expected": "OTA 进度超时"},
+    {"case_id": "qos_ack_timeout", "device_name": "message-drop-01", "question": "排查 message-drop-01 消息丢失问题", "expected": "QoS 1 PUBACK 超时"}
+  ],
+  "scenarios": {
+    "default": {"fail_tools": {}},
+    "upstream_timeout": {
+      "fail_tools": {
+        "query_device_logs": {
+          "code": "UPSTREAM_TIMEOUT",
+          "message": "日志服务查询超时",
+          "retryable": true
+        }
+      }
+    },
+    "permission_denied": {
+      "fail_tools": {
+        "query_device_shadow": {
+          "code": "PERMISSION_DENIED",
+          "message": "当前身份无权读取设备影子",
+          "retryable": false
+        }
+      }
+    }
+  }
+}

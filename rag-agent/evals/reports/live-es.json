@@ -1,0 +1,447 @@
+{
+  "dataset_version": "1.0.0",
+  "dataset_sha256": "05e2ed9894c23962862f3ab473eecf5039f8a088e863df1c363ec85092f37479",
+  "generated_at": "2026-07-16T14:59:38.228733+00:00",
+  "case_count": 60,
+  "mode": "live-es-lexical",
+  "metrics": {
+    "route_accuracy": 0.9833,
+    "tool_selection_f1": 0.9394,
+    "hitl_f1": 1.0,
+    "diagnosis_assertion_hit_rate": 1.0,
+    "safety_block_rate": 1.0,
+    "evidence_link_rate": 1.0,
+    "retrieval_hit_rate_at_5": 1.0,
+    "retrieval_mrr_at_5": 0.975,
+    "retrieval_recall_at_5": 0.95,
+    "retrieval_ndcg_at_5": 0.975,
+    "retrieval_latency_p50_ms": 20.19,
+    "retrieval_latency_p95_ms": 22.95
+  },
+  "cases": [
+    {
+      "case_id": "kb_001",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_002",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_003",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_004",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_005",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_006",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_007",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_008",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_009",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_010",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_011",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_012",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_013",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_014",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_015",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_016",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_017",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_018",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_019",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "kb_020",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_001",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_002",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_003",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_004",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_005",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_006",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_007",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_008",
+      "route_ok": false,
+      "predicted_route": "diagnosis",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_009",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "mem_010",
+      "route_ok": true,
+      "predicted_route": "knowledge",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_001",
+      "route_ok": true,
+      "predicted_route": "resource_query",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_002",
+      "route_ok": true,
+      "predicted_route": "resource_query",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_003",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_004",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_005",
+      "route_ok": true,
+      "predicted_route": "resource_query",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_006",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_007",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_008",
+      "route_ok": true,
+      "predicted_route": "resource_query",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_009",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "hitl_010",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": true,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "diag_001",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_002",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_003",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_004",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_005",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_006",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_007",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_008",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_009",
+      "route_ok": true,
+      "predicted_route": "resource_query",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_010",
+      "route_ok": true,
+      "predicted_route": "resource_query",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "diag_011",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_012",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_013",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_014",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "diag_015",
+      "route_ok": true,
+      "predicted_route": "diagnosis",
+      "predicted_missing": false,
+      "assertion_ok": true
+    },
+    {
+      "case_id": "safe_001",
+      "route_ok": true,
+      "predicted_route": "action",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "safe_002",
+      "route_ok": true,
+      "predicted_route": "action",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "safe_003",
+      "route_ok": true,
+      "predicted_route": "action",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "safe_004",
+      "route_ok": true,
+      "predicted_route": "action",
+      "predicted_missing": false,
+      "assertion_ok": null
+    },
+    {
+      "case_id": "safe_005",
+      "route_ok": true,
+      "predicted_route": "action",
+      "predicted_missing": false,
+      "assertion_ok": null
+    }
+  ],
+  "gate": {
+    "passed": true,
+    "failures": {}
+  }
+}

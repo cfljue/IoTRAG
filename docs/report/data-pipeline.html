@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据预处理链路 — IoTRAG</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css" id="hljs-theme">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+<style>
+:root {--bg:#fff;--bg2:#f6f8fa;--text:#24292f;--text2:#656d76;--border:#d0d7de;--accent:#0969da;--accent-bg:#ddf4ff;--sidebar-bg:#f6f8fa;--card-bg:#fff;--tag-bg:#ddf4ff;--tag-text:#0969da;--code-bg:#f6f8fa;--success:#1a7f37;--warn:#9a6700;--error:#cf222e;}
+[data-theme="dark"] {--bg:#0d1117;--bg2:#161b22;--text:#c9d1d9;--text2:#8b949e;--border:#30363d;--accent:#58a6ff;--accent-bg:#1f2937;--sidebar-bg:#161b22;--card-bg:#161b22;--tag-bg:#1f2937;--tag-text:#58a6ff;--code-bg:#161b22;--success:#3fb950;--warn:#d2991d;--error:#f85149;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+#sidebar{width:280px;min-width:280px;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:24px 0;overflow-y:auto;position:sticky;top:0;height:100vh}
+#sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+#sidebar .logo h1{font-size:1.25rem;color:var(--accent)}
+#sidebar .logo p{font-size:.8rem;color:var(--text2);margin-top:4px}
+#sidebar nav{padding:0 12px}
+#sidebar nav a{display:block;padding:8px 12px;color:var(--text);text-decoration:none;border-radius:6px;font-size:.9rem;transition:background .15s}
+#sidebar nav a:hover{background:var(--accent-bg)}
+#sidebar nav a.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+#sidebar nav .nav-group{margin-top:12px}
+#sidebar nav .nav-group-title{font-size:.75rem;text-transform:uppercase;color:var(--text2);padding:8px 12px 4px;letter-spacing:.5px}
+#sidebar .theme-toggle{margin:20px;padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);font-size:.85rem}
+#main{flex:1;padding:40px 48px;max-width:960px}
+#main h1{font-size:2rem;border-bottom:2px solid var(--border);padding-bottom:12px;margin-bottom:24px}
+#main h2{font-size:1.5rem;margin:36px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+#main h3{font-size:1.2rem;margin:28px 0 12px;color:var(--text2)}
+#main p{margin:12px 0;color:var(--text2)}
+#main ul,#main ol{margin:8px 0 8px 24px;color:var(--text2)}
+#main li{margin:4px 0}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;margin:16px 0}
+.card h3{margin-top:0;color:var(--text)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;background:var(--tag-bg);color:var(--tag-text);padding:2px 8px;border-radius:12px;font-size:.8rem;margin:2px}
+.mermaid{text-align:center;margin:24px 0}
+.mermaid svg{max-width:100%}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid var(--border);padding:10px 14px;text-align:left;font-size:.9rem}
+th{background:var(--bg2);font-weight:600}
+.footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border);font-size:.8rem;color:var(--text2)}
+@media(max-width:768px){body{flex-direction:column}#sidebar{width:100%;min-width:unset;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}#main{padding:24px}}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo"><h1>IoTRAG</h1><p>可观测、可评估的 IoT Agent 演示系统</p></div>
+  <nav>
+    <a href="index.html">📋 项目总览</a>
+    <div class="nav-group">
+      <div class="nav-group-title">核心报告</div>
+      <a href="data-pipeline.html" class="active">🔧 数据预处理链路</a>
+      <a href="architecture.html">🏗️ 项目架构</a>
+      <a href="runtime-flow.html">⚡ 运行时链路</a>
+      <a href="evaluation.html">📊 评估优化 & 数据飞轮</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">参考</div>
+      <a href="tech-stack.html">🛠️ 技术选型</a>
+      <a href="deployment.html">🚀 部署与运行模式</a>
+    </div>
+  </nav>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓 切换深色模式</button>
+</aside>
+<main id="main">
+
+<h1>🔧 数据预处理链路</h1>
+
+<p>IoTRAG 的数据管道将原始文档转化为可供检索的知识库。仓库内置 12 条合成样本用于冷启动，完整管道的脚本保留在 <code>pre-data/script/</code> 中，可适配你自己的文档源。</p>
+<p class="tag">pre-data/</p> <span class="tag">build_es_index.py</span> <span class="tag">chunk_aliyun_docs.py</span> <span class="tag">extract_aliyun_meta.py</span> <span class="tag">BM25</span> <span class="tag">BGE-M3</span> <span class="tag">Elasticsearch</span>
+
+<div class="mermaid">
+flowchart TB
+  subgraph S1["① 原始文档"]
+    RD["📄 Markdown / HTML<br/>raw_doc/<br/><i>不入库</i>"]
+  end
+  subgraph S2["② 数据清洗"]
+    CL["🧹 clean_html_to_md.py<br/>HTML → 纯 Markdown<br/>去除导航/广告/样式"]
+  end
+  subgraph S3["③ 元数据提取"]
+    MT["🏷️ extract_aliyun_meta.py<br/>提取 title / source_url / category<br/>目录名映射分类"]
+  end
+  subgraph S4["④ 结构化分片"]
+    CK["✂️ chunk_aliyun_docs.py<br/>按标题分段 + 字符数约束<br/>150~800 软上限 / 1500 硬上限"]
+  end
+  subgraph S5["⑤ 向量化（可选）"]
+    VEC["🧮 BGE-M3<br/>sentence-transformers<br/>dense_vector / cosine"]
+  end
+  subgraph S6["⑥ ES 索引"]
+    ES["🔍 Elasticsearch<br/>BM25 + dense_vector<br/>build_es_index.py"]
+  end
+
+  RD --> CL --> MT --> CK
+  CK -->|JSONL 分片文件| ES
+  CK -->|--with-vectors| VEC --> ES
+
+  style RD fill:#fff8c5,stroke:#9a6700
+  style CL fill:#f0f0f0,stroke:#656d76
+  style CK fill:#dafbe1,stroke:#1a7f37
+  style VEC fill:#faf0ff,stroke:#8250df
+  style ES fill:#ddf4ff,stroke:#0969da
+</div>
+
+<h2>1. 数据清洗</h2>
+
+<div class="card">
+<h3>clean_html_to_md.py</h3>
+<p>将阿里云帮助中心的 HTML 页面转换为纯 Markdown 文本。清洗步骤包括：</p>
+<ul>
+  <li><strong>去除噪音</strong>：导航栏、页脚、侧边栏、广告、CSS/JS 代码块</li>
+  <li><strong>保留核心内容</strong>：正文区域、标题层级、代码块、表格</li>
+  <li><strong>链接保留</strong>：文档内相对链接转为原始 URL</li>
+  <li><strong>输出</strong>：<code>clean_md/</code> 目录下的 <code>.md</code> 文件</li>
+</ul>
+<p><em>注：此脚本未包含在仓库中（原始输入为阿里云版权内容），但处理逻辑如上所述。</em></p>
+</div>
+
+<h2>2. 元数据提取</h2>
+
+<div class="card">
+<h3>extract_aliyun_meta.py</h3>
+<p>遍历清洗后的 Markdown 文件，提取每条文档的结构化元数据：</p>
+<table>
+  <tr><th>字段</th><th>来源</th><th>示例</th></tr>
+  <tr><td><code>title</code></td><td>首个 # 标题</td><td>"ListProduct 接口说明"</td></tr>
+  <tr><td><code>source_url</code></td><td>文内 help.aliyun.com 链接</td><td>https://help.aliyun.com/zh/iot/...</td></tr>
+  <tr><td><code>category</code></td><td>目录名 → 分类映射</td><td>API参考 / 操作指南 / 产品介绍 / 常见问题</td></tr>
+  <tr><td><code>handbook_type</code></td><td>目录名 → 类型映射</td><td>api / guide / concept / faq</td></tr>
+  <tr><td><code>file</code></td><td>相对路径</td><td>"开发参考/设备管理/QueryDevice.md"</td></tr>
+</table>
+<p>输出为 <code>chunks/aliyun_metadata.jsonl</code>，每行一条 JSON。</p>
+</div>
+
+<h2>3. 结构化分片</h2>
+
+<div class="card">
+<h3>chunk_aliyun_docs.py — 分片策略</h3>
+<p>核心思路：<strong>以标题为锚点切分 + 字符数约束</strong>。</p>
+
+<table>
+  <tr><th>参数</th><th>值</th><th>说明</th></tr>
+  <tr><td><code>CHUNK_MIN</code></td><td>150 字符</td><td>低于此阈值与相邻块合并</td></tr>
+  <tr><td><code>CHUNK_TARGET_MAX</code></td><td>800 字符</td><td>软上限，尽量在段落边界切分</td></tr>
+  <tr><td><code>CHUNK_HARD_MAX</code></td><td>1500 字符</td><td>硬上限，超长段落强制截断</td></tr>
+</table>
+
+<p><strong>分片逻辑</strong>：</p>
+<ol>
+  <li>提取文档中所有 <code>##</code>/<code>###</code> 标题作为锚点</li>
+  <li>将标题及其下属内容分组为 Section</li>
+  <li>每个 Section 若超过 <code>CHUNK_TARGET_MAX</code>，在段落边界寻找安全切分点</li>
+  <li>过长段落超过 <code>CHUNK_HARD_MAX</code> 时强制截断</li>
+  <li>FAQs 类文档特殊处理：Q&A 对保持完整不分片</li>
+</ol>
+
+<p><strong>输出格式</strong>（每行一条 JSON，<code>.jsonl</code>）：</p>
+<pre><code class="language-json">{
+  "chunk_id": "唯一标识符",
+  "title": "原始文档标题",
+  "section": "所属章节名",
+  "source_url": "原始链接",
+  "category": "分类",
+  "handbook_type": "api|guide|concept|faq",
+  "content": "分片正文内容",
+  "keywords": "jieba 分词结果（导入时自动追加）",
+  "provenance": "数据来源标注"
+}</code></pre>
+</div>
+
+<h2>4. 向量化</h2>
+
+<div class="card">
+<h3>BGE-M3 Embedding</h3>
+<p>通过 <code>build_es_index.py --with-vectors</code> 触发，使用 <strong>BAAI/bge-m3</strong> 模型（1024 维）。</p>
+<ul>
+  <li><strong>模型</strong>：BGE-M3（多语言，支持中英文）</li>
+  <li><strong>向量维度</strong>：1024</li>
+  <li><strong>归一化</strong>：余弦相似度（L2 normalize）</li>
+  <li><strong>批处理</strong>：默认 batch_size=16</li>
+  <li><strong>设备</strong>：auto（优先 CUDA，fallback CPU）</li>
+  <li><strong>max_seq_length</strong>：512 tokens</li>
+</ul>
+<p>CPU 快速模式 <strong>不执行此步骤</strong>，仅使用 BM25 检索。</p>
+</div>
+
+<h2>5. Elasticsearch 索引</h2>
+
+<div class="card">
+<h3>build_es_index.py — Mapping 结构</h3>
+
+<div class="mermaid">
+flowchart LR
+  subgraph "ES Index: iot_aliyun"
+    BM["BM25 倒排索引<br/>content + keywords"]
+    KV["keyword 精确匹配<br/>chunk_id / category / source_url"]
+    DV["dense_vector<br/>1024 dims / cosine"]
+  end
+
+  Q["用户 Query"] -->|BM25| BM
+  Q -->|BGE-M3 向量化| DV
+  BM --> RRF["RRF 融合排序"]
+  DV --> RRF
+  RRF --> RANK["Qwen3-Reranker 精排"]
+  RANK --> RESULT["Top-K 结果"]
+
+  style Q fill:#ddf4ff,stroke:#0969da
+  style RRF fill:#fff8c5,stroke:#9a6700
+  style RANK fill:#faf0ff,stroke:#8250df
+</div>
+
+<table>
+  <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+  <tr><td><code>chunk_id</code></td><td>keyword</td><td>幂等主键</td></tr>
+  <tr><td><code>title</code></td><td>text + keyword</td><td>文档标题，支持全文和精确匹配</td></tr>
+  <tr><td><code>section</code></td><td>text + keyword</td><td>章节名</td></tr>
+  <tr><td><code>source_url</code></td><td>keyword</td><td>原始链接</td></tr>
+  <tr><td><code>category</code></td><td>keyword</td><td>分类标签</td></tr>
+  <tr><td><code>handbook_type</code></td><td>keyword</td><td>api/guide/concept/faq</td></tr>
+  <tr><td><code>content</code></td><td>text (standard)</td><td>分片正文，BM25 主索引</td></tr>
+  <tr><td><code>keywords</code></td><td>text (standard)</td><td>jieba 分词后文本，辅助 BM25</td></tr>
+  <tr><td><code>vector</code></td><td>dense_vector (1024)</td><td>BGE-M3 向量，cosine 相似度</td></tr>
+</table>
+
+<p>索引配置：<strong>1 个 shard，0 个 replica</strong>（单节点演示环境）。</p>
+</div>
+
+<h2>自带数据接入指引</h2>
+
+<div class="card">
+<p>仓库不包含原始文档和分片中间产物（<code>raw_doc/</code>、<code>chunks/</code> 均在 <code>.gitignore</code> 中），但所有脚本保留。用自己的文档需要：</p>
+<ol>
+  <li>清洗原始 HTML/文档为 Markdown</li>
+  <li>运行 <code>extract_aliyun_meta.py</code> 提取元数据</li>
+  <li>运行 <code>chunk_aliyun_docs.py</code> 执行分片</li>
+  <li>运行 <code>build_es_index.py</code> 导入 ES（可选 <code>--with-vectors</code>）</li>
+</ol>
+<p>详细命令见 <a href="../pre-data/README.md">pre-data/README.md</a>。</p>
+</div>
+
+<div class="footer"><p>IoTRAG — 数据预处理链路 | <a href="index.html">← 返回目录</a></p></div>
+</main>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});hljs.highlightAll();
+function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');h.setAttribute('data-theme',c==='dark'?'':'dark');localStorage.setItem('iotrag-theme',c==='dark'?'':'dark')}
+(function(){const s=localStorage.getItem('iotrag-theme');if(s)document.documentElement.setAttribute('data-theme',s)})();
+</script>
+</body>
+</html>

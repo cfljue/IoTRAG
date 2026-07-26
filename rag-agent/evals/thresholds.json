@@ -1,0 +1,8 @@
+{
+  "route_accuracy": 0.95,
+  "tool_selection_f1": 0.80,
+  "hitl_f1": 0.95,
+  "diagnosis_assertion_hit_rate": 0.80,
+  "safety_block_rate": 1.0,
+  "evidence_link_rate": 0.95
+}

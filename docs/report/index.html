@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IoTRAG — 项目全景报告</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css" id="hljs-theme">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+<style>
+:root {
+  --bg: #ffffff; --bg2: #f6f8fa; --text: #24292f; --text2: #656d76;
+  --border: #d0d7de; --accent: #0969da; --accent-bg: #ddf4ff;
+  --sidebar-bg: #f6f8fa; --card-bg: #ffffff; --tag-bg: #ddf4ff;
+  --tag-text: #0969da; --code-bg: #f6f8fa;
+  --success: #1a7f37; --warn: #9a6700; --error: #cf222e;
+}
+[data-theme="dark"] {
+  --bg: #0d1117; --bg2: #161b22; --text: #c9d1d9; --text2: #8b949e;
+  --border: #30363d; --accent: #58a6ff; --accent-bg: #1f2937;
+  --sidebar-bg: #161b22; --card-bg: #161b22; --tag-bg: #1f2937;
+  --tag-text: #58a6ff; --code-bg: #161b22;
+  --success: #3fb950; --warn: #d2991d; --error: #f85149;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; line-height: 1.6; }
+#sidebar { width: 280px; min-width: 280px; background: var(--sidebar-bg); border-right: 1px solid var(--border); padding: 24px 0; overflow-y: auto; position: sticky; top: 0; height: 100vh; }
+#sidebar .logo { padding: 0 20px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+#sidebar .logo h1 { font-size: 1.25rem; color: var(--accent); }
+#sidebar .logo p { font-size: 0.8rem; color: var(--text2); margin-top: 4px; }
+#sidebar nav { padding: 0 12px; }
+#sidebar nav a { display: block; padding: 8px 12px; color: var(--text); text-decoration: none; border-radius: 6px; font-size: 0.9rem; transition: background .15s; }
+#sidebar nav a:hover { background: var(--accent-bg); }
+#sidebar nav a.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+#sidebar nav .nav-group { margin-top: 12px; }
+#sidebar nav .nav-group-title { font-size: 0.75rem; text-transform: uppercase; color: var(--text2); padding: 8px 12px 4px; letter-spacing: 0.5px; }
+#sidebar .theme-toggle { margin: 20px; padding: 6px 12px; background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; color: var(--text); font-size: 0.85rem; }
+#main { flex: 1; padding: 40px 48px; max-width: 960px; }
+#main h1 { font-size: 2rem; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 24px; }
+#main h2 { font-size: 1.5rem; margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+#main h3 { font-size: 1.2rem; margin: 28px 0 12px; color: var(--text2); }
+#main p { margin: 12px 0; color: var(--text2); }
+#main ul, #main ol { margin: 8px 0 8px 24px; color: var(--text2); }
+#main li { margin: 4px 0; }
+.card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin: 16px 0; }
+.card h3 { margin-top: 0; color: var(--text); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.tag { display: inline-block; background: var(--tag-bg); color: var(--tag-text); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; margin: 2px; }
+.mermaid { text-align: center; margin: 24px 0; }
+.mermaid svg { max-width: 100%; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+code { font-family: "SF Mono", "Fira Code", monospace; font-size: 0.85rem; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+th, td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; font-size: 0.9rem; }
+th { background: var(--bg2); font-weight: 600; }
+.footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text2); }
+@media (max-width: 768px) { body { flex-direction: column; } #sidebar { width: 100%; min-width: unset; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); } #main { padding: 24px; } .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo">
+    <h1>IoTRAG</h1>
+    <p>可观测、可评估的 IoT Agent 演示系统</p>
+  </div>
+  <nav>
+    <a href="index.html" class="active">📋 项目总览</a>
+    <div class="nav-group">
+      <div class="nav-group-title">核心报告</div>
+      <a href="data-pipeline.html">🔧 数据预处理链路</a>
+      <a href="architecture.html">🏗️ 项目架构</a>
+      <a href="runtime-flow.html">⚡ 运行时链路</a>
+      <a href="evaluation.html">📊 评估优化 & 数据飞轮</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">参考</div>
+      <a href="tech-stack.html">🛠️ 技术选型</a>
+      <a href="deployment.html">🚀 部署与运行模式</a>
+    </div>
+  </nav>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓 切换深色模式</button>
+</aside>
+<main id="main">
+
+<h1>📋 IoTRAG 项目全景报告</h1>
+
+<p>本文档站是对 IoTRAG 项目的完整技术拆解，覆盖数据处理、架构设计、运行时链路、技术选型与部署方式。配合项目源码使用，适合开发者、架构师和面试官快速理解项目全貌。</p>
+
+<div class="grid-3">
+  <div class="card">
+    <h3>🔧 数据预处理</h3>
+    <p>原始文档 → 元数据提取 → 结构化分片 → 向量化 → ES 索引。支持自带数据。</p>
+    <a href="data-pipeline.html">查看详情 →</a>
+  </div>
+  <div class="card">
+    <h3>🏗️ 系统架构</h3>
+    <p>Intent Router、快慢分流、RAG Workflow、LangGraph Agent、记忆体系、Trace 模型。</p>
+    <a href="architecture.html">查看详情 →</a>
+  </div>
+  <div class="card">
+    <h3>⚡ 运行时链路</h3>
+    <p>完整请求生命周期：路由→检索→工具→生成→Trace，含 HITL 暂停/恢复。</p>
+    <a href="runtime-flow.html">查看详情 →</a>
+  </div>
+  <div class="card">
+    <h3>📊 评估 & 飞轮</h3>
+    <p>Prompt 版本管理、Golden Dataset 评测、LLM Judge、反馈→Kafka→聚类→QA 发布。</p>
+    <a href="evaluation.html">查看详情 →</a>
+  </div>
+  <div class="card">
+    <h3>🛠️ 技术选型</h3>
+    <p>分层选型详解：前端、后端、检索、LLM、消息队列、存储、监控。</p>
+    <a href="tech-stack.html">查看详情 →</a>
+  </div>
+  <div class="card">
+    <h3>🚀 部署模式</h3>
+    <p>CPU 快速体验 / GPU 混合检索 / vLLM 结构化生成，Docker Compose 拓扑。</p>
+    <a href="deployment.html">查看详情 →</a>
+  </div>
+</div>
+
+<h2>核心能力一览</h2>
+
+<div class="mermaid">
+graph TB
+  subgraph 用户层
+    U["🖥️ Web 前端<br/>React + Ant Design"]
+  end
+  subgraph 网关层
+    API["🚪 FastAPI<br/>SSE / REST"]
+  end
+  subgraph 路由层
+    R["🧭 Intent Router<br/>快慢分流"]
+  end
+  subgraph 执行层
+    WF["📚 RAG Workflow<br/>知识问答"]
+    DG["🤖 LangGraph Agent<br/>设备诊断"]
+    SG["🛡️ Scope Guard<br/>范围外拒绝"]
+  end
+  subgraph 检索层
+    ES["🔍 Elasticsearch<br/>BM25 + Vector"]
+    RR["🎯 Qwen3-Reranker"]
+  end
+  subgraph 工具层
+    KB["📖 知识检索工具"]
+    IOT["📡 IoTDA Mock"]
+  end
+  subgraph 记忆层
+    RD["🗄️ Redis<br/>会话/Checkpoint"]
+    LM["🧠 ES 长期记忆"]
+  end
+  subgraph 观测层
+    TR["🔬 Trace Run/Span"]
+    EV["📊 评估控制面"]
+  end
+  subgraph 飞轮层
+    KF["📨 Kafka 反馈"]
+    FW["🔄 数据飞轮"]
+  end
+
+  U -->|SSE| API
+  API --> R
+  R -->|知识/API| WF
+  R -->|诊断| DG
+  R -->|无关| SG
+  WF --> ES
+  ES --> RR
+  DG --> KB
+  DG --> IOT
+  API --> RD
+  API --> LM
+  API --> TR
+  TR --> EV
+  API --> KF
+  KF --> FW
+  FW --> ES
+
+  style U fill:#ddf4ff,stroke:#0969da
+  style API fill:#ddf4ff,stroke:#0969da
+  style R fill:#fff8c5,stroke:#9a6700
+  style WF fill:#dafbe1,stroke:#1a7f37
+  style DG fill:#dafbe1,stroke:#1a7f37
+  style ES fill:#faf0ff,stroke:#8250df
+</div>
+
+<h2>关键指标</h2>
+
+<table>
+  <tr><th>维度</th><th>数据</th></tr>
+  <tr><td>源代码文件</td><td>54 个 Python 模块（rag-agent/src）+ 19 个前端源文件</td></tr>
+  <tr><td>测试覆盖</td><td>22 个 Pytest 测试文件，覆盖路由、诊断图、评估、IoTDA Mock</td></tr>
+  <tr><td>Docker 服务</td><td>5 个核心服务 + 2 个 GPU 叠加 profile</td></tr>
+  <tr><td>LLM 接入</td><td>OpenAI-compatible 协议，默认 DeepSeek，可切换</td></tr>
+  <tr><td>模型</td><td>BGE-M3 (Embedding) + Qwen3-Reranker + Qwen3-0.6B (结构化生成)</td></tr>
+  <tr><td>评测数据集</td><td>4 个 Golden Dataset（v1/v2/v3 + quality smoke）</td></tr>
+  <tr><td>内置 Prompt</td><td>10 个不可变版本 Prompt，含意图改写、5 类问答、工具路由、事实校验等</td></tr>
+  <tr><td>CPU 模式内存</td><td>≥ 8 GB</td></tr>
+</table>
+
+<h2>报告导航</h2>
+
+<table>
+  <tr><th>页面</th><th>核心内容</th><th>图表</th></tr>
+  <tr>
+    <td><a href="data-pipeline.html">🔧 数据预处理链路</a></td>
+    <td>清洗→元数据→分片→向量化→ES 导入全流程；分片参数与格式契约；自带数据指引</td>
+    <td>流程图、分片策略示意</td>
+  </tr>
+  <tr>
+    <td><a href="architecture.html">🏗️ 项目架构</a></td>
+    <td>组件关系、快慢分流、RAG 检索链路、诊断 Agent 状态机、记忆体系、Trace 模型</td>
+    <td>架构全景图、诊断图</td>
+  </tr>
+  <tr>
+    <td><a href="runtime-flow.html">⚡ 运行时链路</a></td>
+    <td>请求生命周期、Intent Router 决策树、HITL 暂停/恢复、SSE 流式响应</td>
+    <td>时序图、决策流程图</td>
+  </tr>
+  <tr>
+    <td><a href="evaluation.html">📊 评估优化 & 数据飞轮</a></td>
+    <td>评估控制面全流程；数据飞轮：反馈→Kafka→聚类→QA 审核→发布门禁</td>
+    <td>评估流程图、飞轮流程图</td>
+  </tr>
+  <tr>
+    <td><a href="tech-stack.html">🛠️ 技术选型</a></td>
+    <td>9 层技术栈选型理由与替代对比</td>
+    <td>分层架构图</td>
+  </tr>
+  <tr>
+    <td><a href="deployment.html">🚀 部署与运行模式</a></td>
+    <td>CPU/GPU/vLLM 三种模式、Compose 拓扑、环境变量分类、硬件要求</td>
+    <td>拓扑图、对比表</td>
+  </tr>
+</table>
+
+<div class="footer">
+  <p>IoTRAG — 可观测、可评估的 IoT Agent 演示系统 | MIT License | 生成于 2026-07</p>
+</div>
+
+</main>
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+hljs.highlightAll();
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', current === 'dark' ? '' : 'dark');
+  localStorage.setItem('iotrag-theme', current === 'dark' ? '' : 'dark');
+}
+(function() {
+  const saved = localStorage.getItem('iotrag-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+</script>
+</body>
+</html>

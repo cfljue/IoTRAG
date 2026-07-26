@@ -1,0 +1,10 @@
+.optimization-card {
+  margin-bottom: 20px;
+  border-color: #d9e5df;
+  background: #fbfdfc;
+}
+
+.optimization-card .ant-card-head { color: #315449; }
+.optimization-card code { font-size: 11px; }
+.optimization-compare .optimization-card { height: 100%; margin-bottom: 12px; }
+.comparison-note { margin-bottom: 18px; }

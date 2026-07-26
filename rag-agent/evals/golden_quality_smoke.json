@@ -1,0 +1,17 @@
+{
+  "schema_version": "2.0",
+  "version": "1.0.0",
+  "name": "评估质量快速验收集",
+  "description": "用于快速验证忠实度、事实准确性和评估置信度的数据契约。",
+  "cases": [
+    {
+      "case_id": "eval-quality-001",
+      "category": "API 参数",
+      "query": "CreateProduct API 的 ProductName 参数有什么要求？",
+      "expected_route": "knowledge",
+      "expected_tools": [],
+      "expected_terms": ["ProductName"],
+      "answer_assertions": ["产品名称"]
+    }
+  ]
+}

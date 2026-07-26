@@ -1,0 +1,85 @@
+services:
+  vllm-structured:
+    # Reuse the already installed CUDA/PyTorch image. The pinned vLLM wheel and
+    # its cache live under the D: workspace, avoiding another multi-GB image.
+    image: pytorch/pytorch:2.7.1-cuda12.6-cudnn9-runtime
+    container_name: iotrag-vllm-structured
+    profiles: ["structured-local"]
+    gpus: all
+    ipc: host
+    working_dir: /workspace
+    ports:
+      - "8001:8000"
+    environment:
+      HF_HOME: /workspace/.runtime/huggingface-vllm
+      HF_ENDPOINT: ${VLLM_HF_ENDPOINT:-https://hf-mirror.com}
+      HF_HUB_DISABLE_XET: "1"
+      PIP_CACHE_DIR: /workspace/.cache/pip-vllm
+      PIP_INDEX_URL: ${VLLM_PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./:/workspace
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+        if ! command -v gcc >/dev/null 2>&1; then
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gcc libc6-dev
+        fi
+        export CC=/usr/bin/gcc
+        venv=/workspace/.runtime/venv-vllm-0.10.0
+        test -x "$$venv/bin/python" || python -m venv --system-site-packages "$$venv"
+        if ! "$$venv/bin/python" -c "import vllm; assert vllm.__version__ == '0.10.0'" >/dev/null 2>&1; then
+          "$$venv/bin/pip" install "transformers==4.55.2" "vllm==0.10.0"
+        fi
+        exec "$$venv/bin/python" -m vllm.entrypoints.openai.api_server \
+          --model /workspace/.runtime/models/Qwen3-0.6B \
+          --served-model-name Qwen3-0.6B \
+          --dtype half \
+          --max-model-len 4096 \
+          --max-num-seqs 2 \
+          --gpu-memory-utilization 0.80 \
+          --enforce-eager \
+          --guided-decoding-backend outlines \
+          --generation-config vllm \
+          --api-key local
+    healthcheck:
+      test: ["CMD", "/workspace/.runtime/venv-vllm-0.10.0/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 90
+      start_period: 30s
+
+  backend:
+    environment:
+      # RTX 3060 6GB profile: reserve GPU for vLLM and use lexical retrieval.
+      STRUCTURED_GENERATION_ENABLED: "true"
+      VLLM_BASE_URL: http://vllm-structured:8000/v1
+      VLLM_API_KEY: local
+      VLLM_MODEL: Qwen3-0.6B
+      VLLM_PROFILE: structured-local
+      VLLM_STRUCTURED_BACKEND: outlines
+      VLLM_STRUCTURED_API: guided_json
+      VLLM_TIMEOUT_SECONDS: "25"
+      VLLM_STRUCTURED_MAX_TOKENS: "1400"
+      VLLM_STRUCTURED_MAX_ATTEMPTS: "2"
+      VLLM_ENABLE_THINKING: "false"
+      REACT_LLM_ENABLED: "true"
+      REACT_RUNTIME_PROFILE: deepseek-api
+      REACT_TIMEOUT_SECONDS: "20"
+      REACT_MAX_ROUNDS: "2"
+      REACT_MAX_CALLS_PER_ROUND: "2"
+      REACT_MAX_TOTAL_CALLS: "6"
+      REACT_MAX_PLANNING_DURATION_MS: "12000"
+      REACT_MAX_TOKENS: "500"
+      STARTUP_WARMUP: "false"
+      CHAT_RETRIEVAL_MODE: lexical
+      DIAGNOSTIC_RETRIEVAL_MODE: lexical
+      EMBED_DEVICE: cpu
+      RERANK_DEVICE: cpu
+      RERANK_ENABLED: "false"
+    depends_on:
+      vllm-structured:
+        condition: service_healthy

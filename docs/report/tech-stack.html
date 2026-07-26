@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技术选型 — IoTRAG</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css" id="hljs-theme">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+<style>
+:root {--bg:#fff;--bg2:#f6f8fa;--text:#24292f;--text2:#656d76;--border:#d0d7de;--accent:#0969da;--accent-bg:#ddf4ff;--sidebar-bg:#f6f8fa;--card-bg:#fff;--tag-bg:#ddf4ff;--tag-text:#0969da;--code-bg:#f6f8fa;--success:#1a7f37;--warn:#9a6700;--error:#cf222e;}
+[data-theme="dark"] {--bg:#0d1117;--bg2:#161b22;--text:#c9d1d9;--text2:#8b949e;--border:#30363d;--accent:#58a6ff;--accent-bg:#1f2937;--sidebar-bg:#161b22;--card-bg:#161b22;--tag-bg:#1f2937;--tag-text:#58a6ff;--code-bg:#161b22;--success:#3fb950;--warn:#d2991d;--error:#f85149;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+#sidebar{width:280px;min-width:280px;background:var(--sidebar-bg);border-right:1px solid var(--border);padding:24px 0;overflow-y:auto;position:sticky;top:0;height:100vh}
+#sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+#sidebar .logo h1{font-size:1.25rem;color:var(--accent)}
+#sidebar .logo p{font-size:.8rem;color:var(--text2);margin-top:4px}
+#sidebar nav{padding:0 12px}
+#sidebar nav a{display:block;padding:8px 12px;color:var(--text);text-decoration:none;border-radius:6px;font-size:.9rem;transition:background .15s}
+#sidebar nav a:hover{background:var(--accent-bg)}
+#sidebar nav a.active{background:var(--accent-bg);color:var(--accent);font-weight:600}
+#sidebar nav .nav-group{margin-top:12px}
+#sidebar nav .nav-group-title{font-size:.75rem;text-transform:uppercase;color:var(--text2);padding:8px 12px 4px;letter-spacing:.5px}
+#sidebar .theme-toggle{margin:20px;padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);font-size:.85rem}
+#main{flex:1;padding:40px 48px;max-width:960px}
+#main h1{font-size:2rem;border-bottom:2px solid var(--border);padding-bottom:12px;margin-bottom:24px}
+#main h2{font-size:1.5rem;margin:36px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+#main h3{font-size:1.2rem;margin:28px 0 12px;color:var(--text2)}
+#main p{margin:12px 0;color:var(--text2)}
+#main ul,#main ol{margin:8px 0 8px 24px;color:var(--text2)}
+#main li{margin:4px 0}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:20px;margin:16px 0}
+.card h3{margin-top:0;color:var(--text)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;background:var(--tag-bg);color:var(--tag-text);padding:2px 8px;border-radius:12px;font-size:.8rem;margin:2px}
+.mermaid{text-align:center;margin:24px 0}
+.mermaid svg{max-width:100%}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+code{font-family:"SF Mono","Fira Code",monospace;font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid var(--border);padding:10px 14px;text-align:left;font-size:.9rem}
+th{background:var(--bg2);font-weight:600}
+.footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border);font-size:.8rem;color:var(--text2)}
+@media(max-width:768px){body{flex-direction:column}#sidebar{width:100%;min-width:unset;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}#main{padding:24px}}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo"><h1>IoTRAG</h1><p>可观测、可评估的 IoT Agent 演示系统</p></div>
+  <nav>
+    <a href="index.html">📋 项目总览</a>
+    <div class="nav-group">
+      <div class="nav-group-title">核心报告</div>
+      <a href="data-pipeline.html">🔧 数据预处理链路</a>
+      <a href="architecture.html">🏗️ 项目架构</a>
+      <a href="runtime-flow.html">⚡ 运行时链路</a>
+      <a href="evaluation.html">📊 评估优化 & 数据飞轮</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">参考</div>
+      <a href="tech-stack.html" class="active">🛠️ 技术选型</a>
+      <a href="deployment.html">🚀 部署与运行模式</a>
+    </div>
+  </nav>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓 切换深色模式</button>
+</aside>
+<main id="main">
+
+<h1>🛠️ 技术选型</h1>
+
+<p>本章按 9 个技术层次说明选型理由和关键替代方案。</p>
+
+<h2>分层架构总览</h2>
+
+<div class="mermaid">
+flowchart TB
+  L1["🖥️ 前端<br/>React 19 + TypeScript 6 + Vite 8<br/>Ant Design X + Tailwind CSS"]
+  L2["🚪 API 网关<br/>FastAPI + Uvicorn<br/>SSE 流式 / RESTful"]
+  L3["🧠 LLM 运行时<br/>OpenAI-compatible 抽象<br/>DeepSeek / vLLM"]
+  L4["🤖 Agent 框架<br/>LangGraph 1.x + LangChain<br/>ReAct + 工具协议"]
+  L5["🔍 检索引擎<br/>Elasticsearch 8.x<br/>BM25 + dense_vector"]
+  L6["📡 消息队列<br/>Apache Kafka 3.x<br/>Outbox → Publisher → Inbox"]
+  L7["💾 存储<br/>Redis 8 (会话)<br/>SQLite (控制面)<br/>ES (知识+长期记忆)"]
+  L8["📊 模型层<br/>BGE-M3 (Embedding)<br/>Qwen3-Reranker<br/>Qwen3-0.6B (结构化生成)"]
+  L9["🔬 可观测性<br/>Trace Run/Span 自建<br/>LangFuse (可选外部)  "]
+
+  L1 --> L2 --> L3 --> L4
+  L4 --> L5
+  L4 --> L6
+  L2 --> L7
+  L7 --> L8
+  L2 --> L9
+
+  style L1 fill:#ddf4ff,stroke:#0969da
+  style L3 fill:#faf0ff,stroke:#8250df
+  style L4 fill:#dafbe1,stroke:#1a7f37
+  style L5 fill:#fff8c5,stroke:#9a6700
+</div>
+
+<h2>1. 前端层</h2>
+
+<table>
+  <tr><th>技术</th><th>版本</th><th>选型理由</th><th>替代方案</th></tr>
+  <tr><td><strong>React</strong></td><td>19.2</td><td>生态最广、SSE 流式处理成熟</td><td>Vue 3 / Svelte</td></tr>
+  <tr><td><strong>TypeScript</strong></td><td>6.0</td><td>类型安全，配合 Pydantic 后端做契约校验</td><td>—</td></tr>
+  <tr><td><strong>Vite</strong></td><td>8.1</td><td>开发 HMR 快，ESBuild 构建，proxy 方便</td><td>Next.js / Turbopack</td></tr>
+  <tr><td><strong>Ant Design X</strong></td><td>2.8</td><td>AI 对话专用组件（Bubble/Sender/ThoughtChain），开箱即用</td><td>Material UI / shadcn/ui</td></tr>
+  <tr><td><strong>Tailwind CSS</strong></td><td>4.3</td><td>原子化 CSS，与 Ant Design 互补</td><td>CSS Modules / Styled Components</td></tr>
+</table>
+
+<h2>2. API 网关层</h2>
+
+<table>
+  <tr><th>技术</th><th>版本</th><th>选型理由</th><th>替代方案</th></tr>
+  <tr><td><strong>FastAPI</strong></td><td>0.115+</td><td>异步原生、Pydantic 集成、OpenAPI 自动文档</td><td>Flask / Litestar</td></tr>
+  <tr><td><strong>Uvicorn</strong></td><td>0.30+</td><td>ASGI 高性能服务器，原生 SSE 支持</td><td>Hypercorn / Daphne</td></tr>
+  <tr><td><strong>SSE</strong></td><td>—</td><td>单向流式 Token 推送，比 WebSocket 更简单、更省连接</td><td>WebSocket / gRPC stream</td></tr>
+</table>
+
+<h2>3. LLM 运行时层</h2>
+
+<table>
+  <tr><th>技术</th><th>版本</th><th>选型理由</th><th>替代方案</th></tr>
+  <tr><td><strong>OpenAI-compatible 协议</strong></td><td>—</td><td>统一抽象，切换模型只需改 URL/Key</td><td>LangChain LLM 接口</td></tr>
+  <tr><td><strong>DeepSeek</strong></td><td>V4</td><td>性价比高，中文能力强，128K 上下文</td><td>GPT-4o / Qwen / Claude</td></tr>
+  <tr><td><strong>vLLM</strong></td><td>—</td><td>本地结构化生成，Pydantic Schema → FSM-guided JSON</td><td>Ollama / llama.cpp</td></tr>
+  <tr><td><strong>OpenAI SDK</strong></td><td>1.0+</td><td>兼容 DeepSeek API，streaming 支持完善</td><td>httpx / aiohttp</td></tr>
+</table>
+
+<h2>4. Agent 框架层</h2>
+
+<table>
+  <tr><th>技术</th><th>版本</th><th>选型理由</th><th>替代方案</th></tr>
+  <tr><td><strong>LangGraph</strong></td><td>1.2+</td><td>状态图定义清晰、Checkpoint 原生支持暂停/恢复、Redis 持久化</td><td>CrewAI / AutoGen / 自建</td></tr>
+  <tr><td><strong>LangChain Core</strong></td><td>1.2+</td><td>@tool 装饰器 + Pydantic Schema 定义工具，生态成熟</td><td>LlamaIndex / 自建</td></tr>
+  <tr><td><strong>ReAct</strong></td><td>—</td><td>受控 ReAct 循环（推理→行动→观察），round/call 限制防止无限循环</td><td>Plan-and-Execute / FLARE</td></tr>
+</table>
+
+<h2>5. 检索引擎层</h2>
+
+<table>
+  <tr><th>技术</th><th>版本</th><th>选型理由</th><th>替代方案</th></tr>
+  <tr><td><strong>Elasticsearch</strong></td><td>8.15</td><td>单一后端同时支持 BM25 和 dense_vector，运维简单</td><td>Milvus + Lucene / Qdrant</td></tr>
+  <tr><td><strong>LlamaIndex</strong></td><td>0.12+</td><td>检索编排、Query Rewrite、RRF 融合；不绑定向量数据库</td><td>Haystack / 自建</td></tr>
+  <tr><td><strong>jieba</strong></td><td>0.42+</td><td>中文分词，增强 BM25 关键词召回</td><td>HanLP / pkuseg</td></tr>
+</table>
+
+<h2>6. 消息队列层</h2>
+
+<table>
+  <tr><th>技术</th><th>版本</th><th>选型理由</th><th>替代方案</th></tr>
+  <tr><td><strong>Apache Kafka</strong></td><td>3.9</td><td>高吞吐、持久化、Outbox Pattern 标准支持</td><td>RabbitMQ / Redis Streams / NATS</td></tr>
+  <tr><td><strong>confluent-kafka</strong></td><td>2.6+</td><td>C 扩展性能，Python 生态首选</td><td>kafka-python / aiokafka</td></tr>
+  <tr><td><strong>Outbox Pattern</strong></td><td>—</td><td>先写 SQLite → 异步发布 Kafka，保证不丢事件</td><td>CDC / Debezium</td></tr>
+</table>
+
+<h2>7. 存储层</h2>
+
+<table>
+  <tr><th>技术</th><th>版本</th><th>选型理由</th><th>替代方案</th></tr>
+  <tr><td><strong>Redis</strong></td><td>8</td><td>高性能会话存储 + LangGraph Checkpoint 持久化</td><td>Valkey / Dragonfly</td></tr>
+  <tr><td><strong>SQLite</strong></td><td>—</td><td>零配置控制面存储，适合单机演示；Store 接口可迁移到 PostgreSQL</td><td>PostgreSQL / MySQL</td></tr>
+  <tr><td><strong>Elasticsearch</strong></td><td>8.15</td><td>知识检索 + 长期语义记忆 + QA 发布索引，三合一</td><td>Pinecone + Postgres</td></tr>
+</table>
+
+<h2>8. 模型层</h2>
+
+<table>
+  <tr><th>模型</th><th>用途</th><th>选型理由</th><th>替代方案</th></tr>
+  <tr><td><strong>BGE-M3</strong></td><td>文本 Embedding</td><td>多语言（中英）、1024 维、MTEB 领先、Apache 2.0</td><td>text2vec-large-chinese / bge-large-zh</td></tr>
+  <tr><td><strong>Qwen3-Reranker</strong></td><td>候选精排</td><td>Cross-encoder 逐对打分、归一化相关度</td><td>bge-reranker-v2 / Cohere Rerank</td></tr>
+  <tr><td><strong>Qwen3-0.6B</strong></td><td>结构化生成</td><td>6 GB 显存可运行、vLLM FSM-guided JSON</td><td>Qwen3-1.7B / GPT-4o structured outputs</td></tr>
+  <tr><td><strong>DeepSeek V4</strong></td><td>LLM 生成/Judge</td><td>高性价比、中文能力强、128K 上下文</td><td>Qwen-Max / GPT-4o</td></tr>
+</table>
+
+<h2>9. 可观测性层</h2>
+
+<table>
+  <tr><th>技术</th><th>选型理由</th></tr>
+  <tr><td><strong>Trace Run/Span（自建）</strong></td><td>SQLite 存储、与聊天/评估复用、父子关系展示并行分支</td></tr>
+  <tr><td><strong>LangFuse</strong></td><td>基础设施目录存在（infra/langfuse/，gitignored），可选外部接入</td></tr>
+  <tr><td><strong>FastAPI /docs</strong></td><td>OpenAPI 自动文档，调试友好</td></tr>
+</table>
+
+<h2>关键选型原则</h2>
+
+<div class="card">
+<ol>
+  <li><strong>单一后端原则</strong>：Elasticsearch 承担检索 + 长期记忆 + QA 发布索引，减少运维复杂度</li>
+  <li><strong>协议抽象原则</strong>：LLM 通过 OpenAI-compatible 接口统一接入；IoTDA 通过 Provider 协议解耦</li>
+  <li><strong>演示友好原则</strong>：SQLite（零配置）、BM25 默认（不需 GPU）、Mock IoTDA（不需真实设备）</li>
+  <li><strong>数据可靠性原则</strong>：Outbox Pattern 保证反馈不丢；不可变 Prompt 版本 SHA-256 保证评测可复现</li>
+  <li><strong>离线优先原则</strong>：CPU 模式不需要本地模型；GPU 模式通过 profile 叠加，不强制</li>
+</ol>
+</div>
+
+<div class="footer"><p>IoTRAG — 技术选型 | <a href="index.html">← 返回目录</a></p></div>
+</main>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});hljs.highlightAll();
+function toggleTheme(){const h=document.documentElement,c=h.getAttribute('data-theme');h.setAttribute('data-theme',c==='dark'?'':'dark');localStorage.setItem('iotrag-theme',c==='dark'?'':'dark')}
+(function(){const s=localStorage.getItem('iotrag-theme');if(s)document.documentElement.setAttribute('data-theme',s)})();
+</script>
+</body>
+</html>
