@@ -97,7 +97,7 @@ compose.vllm.yaml   可选 vLLM 结构化生成叠加配置
 
 ## 文档导航
 
-- [📋 项目全景报告](https://cfljue.github.io/IoTRAG/) — 数据链路、架构、运行时、评估、技术选型、部署（含架构图和截图）
+- [📋 项目全景报告](https://cfljue.github.io/IoTRAG/report/index.html) — 数据链路、架构、运行时、评估、技术选型、部署（含架构图和截图）
 - [系统架构](docs/architecture.md)
 - [本地启动与故障排查](docs/getting-started.md)
 - [CPU、GPU 与 vLLM 运行配置](docs/runtime-profiles.md)
