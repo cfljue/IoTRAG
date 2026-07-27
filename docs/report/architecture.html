@@ -375,9 +375,10 @@ flowchart TB
   <td>8</td>
   <td>
     ① <strong>会话存储</strong>：对话消息、用户上下文<br/>
-    ② <strong>LangGraph Checkpoint</strong>：工作流暂停/恢复状态持久化
+    ② <strong>LangGraph Checkpoint</strong>：工作流暂停/恢复（AOF + RDB 持久化）<br/>
+    ③ <strong>双写 SQLite</strong>：每次 checkpoint 写入同步镜像到 SQLite，Redis 崩溃可自动恢复
   </td>
-  <td><code>session_store.py</code><br/><code>diagnostic/checkpoint.py</code></td>
+  <td><code>session_store.py</code><br/><code>diagnostic/checkpoint.py</code><br/><code>lab/store.py</code></td>
 </tr>
 <tr>
   <td><strong>Apache Kafka</strong></td>
@@ -453,6 +454,31 @@ flowchart LR
   LLM -->|11. Trace| SQL
 </div>
 <p>①→④ 在线链路（低延迟）；⑤→⑨ 离线链路（异步解耦）；Trace 贯穿全链路。</p>
+</div>
+
+<div class="card">
+<h3>Checkpoint 持久化策略</h3>
+
+<table>
+<tr><th>场景</th><th>put（写）</th><th>get（读）</th></tr>
+<tr>
+  <td><strong>正常运行</strong></td>
+  <td>RedisSaver → SQLite 双写</td>
+  <td>RedisSaver（热路径）</td>
+</tr>
+<tr>
+  <td><strong>Redis 运行时崩溃</strong></td>
+  <td>自动降级到 SQLite</td>
+  <td>自动从 SQLite 恢复</td>
+</tr>
+<tr>
+  <td><strong>Redis 启动时不可用<br/>(required=false)</strong></td>
+  <td>纯 SQLite 模式</td>
+  <td>纯 SQLite 模式</td>
+</tr>
+</table>
+
+<p>实现类 <code>DualWriteSaver</code>（<code>diagnostic/checkpoint.py</code>）包装了 <code>langgraph.checkpoint.redis.RedisSaver</code>，每次 <code>put</code> / <code>put_writes</code> 写 Redis 后同步写入 SQLite 的 <code>langgraph_checkpoints</code> 和 <code>langgraph_checkpoint_writes</code> 表。<code>get_tuple</code> 优先查 Redis，miss 则查 SQLite 自动恢复。<code>_redis_ok</code> 标志在首次异常时自动置 False，后续全部走 SQLite，避免反复重试 Redis 造成延迟。</p>
 </div>
 
 
