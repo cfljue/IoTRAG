@@ -176,6 +176,19 @@ CREATE TABLE IF NOT EXISTS benchmark_case_results (
   FOREIGN KEY(run_id) REFERENCES benchmark_runs(id) ON DELETE CASCADE,
   UNIQUE(run_id, case_id, turn_id, variant, repeat_index)
 );
+CREATE TABLE IF NOT EXISTS langgraph_checkpoints (
+  thread_id TEXT NOT NULL, checkpoint_ns TEXT NOT NULL DEFAULT '',
+  checkpoint_id TEXT NOT NULL, parent_checkpoint_id TEXT,
+  checkpoint_json TEXT NOT NULL, metadata_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL, PRIMARY KEY(thread_id, checkpoint_ns, checkpoint_id)
+);
+CREATE INDEX IF NOT EXISTS idx_checkpoints_thread ON langgraph_checkpoints(thread_id, checkpoint_ns, created_at DESC);
+CREATE TABLE IF NOT EXISTS langgraph_checkpoint_writes (
+  thread_id TEXT NOT NULL, checkpoint_ns TEXT NOT NULL DEFAULT '',
+  checkpoint_id TEXT NOT NULL, task_id TEXT NOT NULL, task_path TEXT NOT NULL DEFAULT '',
+  writes_json TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY(thread_id, checkpoint_ns, checkpoint_id, task_id)
+);
 CREATE TABLE IF NOT EXISTS message_feedback (
   id TEXT PRIMARY KEY, user_id TEXT NOT NULL, session_id TEXT NOT NULL, message_id TEXT NOT NULL DEFAULT '',
   run_id TEXT NOT NULL DEFAULT '', rating TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', comment TEXT NOT NULL DEFAULT '',
