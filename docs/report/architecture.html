@@ -503,7 +503,7 @@ flowchart LR
 <p>全部表通过 <code>LabStore.init()</code> 的 <code>CREATE TABLE IF NOT EXISTS</code> 自动创建。SQLite 文件路径由 <code>LAB_DB_PATH</code> 环境变量指定（默认 <code>rag-agent/data/iotrag_control_plane.db</code>）。</p>
 
 <div style="background:var(--accent-bg);border-left:3px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:12px 0;">
-<strong>选型说明：为什么用 SQLite 而不是 MySQL/PostgreSQL</strong><br/>
+<strong>⚠️ 生产环境必须使用 PostgreSQL，SQLite 仅限本地演示</strong><br/>
 ① <strong>零配置</strong>：不需额外容器，不占内存，与演示项目的"5 分钟启动"目标一致<br/>
 ② <strong>够用</strong>：评测控制面是单机离线操作，无并发写入需求，SQLite 的 WAL 模式足够<br/>
 ③ <strong>代码已解耦</strong>：<code>LabStore</code> 接口独立于 SQLite，所有 SQL 为标准语法；需要多实例部署时，迁移到 PostgreSQL 只需改连接字符串并替换 <code>INSERT OR IGNORE</code> → <code>INSERT ... ON CONFLICT DO NOTHING</code>
