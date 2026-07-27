@@ -352,6 +352,164 @@ flowchart TB
     ├── factory.py         # 工厂
     └── openai_compatible.py  # OpenAI-compatible 实现</code></pre>
 
+
+<h2>7. 中间件总览</h2>
+
+<div class="card">
+<h3>基础设施组件与用途</h3>
+
+<table>
+<tr><th>组件</th><th>版本</th><th>用途</th><th>关键代码</th></tr>
+<tr>
+  <td><strong>Elasticsearch</strong></td>
+  <td>8.15</td>
+  <td>
+    ① <strong>知识检索</strong>：BM25 倒排索引 + BGE-M3 dense_vector（cosine）<br/>
+    ② <strong>长期语义记忆</strong>：用户偏好/确认事实持久化<br/>
+    ③ <strong>QA 发布索引</strong>：qa_staging → qa_production alias 切换
+  </td>
+  <td><code>es_retriever.py</code><br/><code>long_term_memory.py</code><br/><code>build_es_index.py</code></td>
+</tr>
+<tr>
+  <td><strong>Redis</strong></td>
+  <td>8</td>
+  <td>
+    ① <strong>会话存储</strong>：对话消息、用户上下文<br/>
+    ② <strong>LangGraph Checkpoint</strong>：工作流暂停/恢复状态持久化
+  </td>
+  <td><code>session_store.py</code><br/><code>diagnostic/checkpoint.py</code></td>
+</tr>
+<tr>
+  <td><strong>Apache Kafka</strong></td>
+  <td>3.9</td>
+  <td>
+    ① <strong>反馈事件传递</strong>：用户反馈经 Outbox → Kafka → Inbox 可靠消费<br/>
+    ② <strong>飞轮解耦</strong>：异步分析不阻塞在线问答
+  </td>
+  <td><code>kafka_events.py</code><br/><code>flywheel.py</code></td>
+</tr>
+<tr>
+  <td><strong>SQLite</strong></td>
+  <td>—</td>
+  <td>
+    ① <strong>评估控制面</strong>：Prompt 版本、Dataset、评测运行、LLM Judge 结果<br/>
+    ② <strong>反馈存储</strong>：message_feedback + event_outbox 同事务写入<br/>
+    ③ <strong>数据飞轮</strong>：聚类、QA 候选、发布事件
+  </td>
+  <td><code>lab/store.py</code><br/><code>flywheel_api.py</code></td>
+</tr>
+<tr>
+  <td><strong>DeepSeek API</strong></td>
+  <td>V4</td>
+  <td>
+    ① <strong>LLM 生成</strong>：RAG 问答、诊断报告<br/>
+    ② <strong>LLM Judge</strong>：8 维度评分（temperature=0）<br/>
+    ③ <strong>意图分类与改写</strong>：Query Rewrite
+  </td>
+  <td><code>llm_runtime/openai_compatible.py</code><br/><code>lab/evaluation_agent.py</code></td>
+</tr>
+<tr>
+  <td><strong>BGE-M3</strong></td>
+  <td>—</td>
+  <td>
+    ① <strong>文本向量化</strong>：1024 维 dense_vector，余弦相似度<br/>
+    ② <strong>分片向量生成</strong>：build_es_index.py --with-vectors
+  </td>
+  <td><code>embedding_runtime.py</code><br/><code>build_es_index.py</code></td>
+</tr>
+<tr>
+  <td><strong>Qwen3-Reranker</strong></td>
+  <td>—</td>
+  <td>
+    ① <strong>候选精排</strong>：Cross-encoder 逐对打分，归一化 0~1 相关度
+  </td>
+  <td><code>es_retriever.py</code></td>
+</tr>
+<tr>
+  <td><strong>Qwen3-0.6B + vLLM</strong></td>
+  <td>—</td>
+  <td>
+    ① <strong>结构化生成</strong>：Pydantic Schema → FSM-guided JSON（可选 GPU profile）
+  </td>
+  <td><code>diagnostic/structured_generation.py</code></td>
+</tr>
+</table>
+</div>
+
+<div class="card">
+<h3>数据流向</h3>
+<div class="mermaid">
+flowchart LR
+  U["👤 用户"] -->|1. 问答| API["FastAPI"]
+  API -->|2. 检索| ES["Elasticsearch<br/>BM25 + Vector"]
+  API -->|3. 会话| RD["Redis<br/>Session + Checkpoint"]
+  API -->|4. 生成| LLM["DeepSeek API"]
+  API -->|5. 反馈| SQL["SQLite<br/>feedback + outbox 同事务"]
+  SQL -->|6. 发布| KFK["Kafka<br/>flywheel events"]
+  KFK -->|7. 消费| FW["飞轮 Worker"]
+  FW -->|8. 写入| ES
+  FW -->|9. 存储| SQL
+  ES -->|10. 精排| RERANK["Qwen3-Reranker"]
+  LLM -->|11. Trace| SQL
+</div>
+<p>①→④ 在线链路（低延迟）；⑤→⑨ 离线链路（异步解耦）；Trace 贯穿全链路。</p>
+</div>
+
+
+<div class="card">
+<h3>SQLite 控制面：32 张表</h3>
+
+<table>
+<tr><th>分组</th><th>表</th><th>用途</th></tr>
+<tr><td rowspan="3"><strong>Prompt 管理</strong></td><td><code>prompts</code></td><td>10 个内置 Prompt 元信息（key/name/描述/变量 Schema）</td></tr>
+<tr><td><code>prompt_drafts</code></td><td>Prompt 当前草稿（template + model_defaults）</td></tr>
+<tr><td><code>prompt_versions</code></td><td>不可变版本快照（content_sha256 锁定，status: candidate→released→deprecated）</td></tr>
+
+<tr><td rowspan="3"><strong>Agent 配置</strong></td><td><code>agent_config_versions</code></td><td>模型/检索/工具参数快照（name + version 唯一）</td></tr>
+<tr><td><code>config_prompt_bindings</code></td><td>配置版本 × Prompt 版本 绑定（config_version_id, prompt_key, prompt_version_id）</td></tr>
+<tr><td><code>config_aliases</code></td><td>别名路由（production / candidate → config_version_id）</td></tr>
+
+<tr><td rowspan="2"><strong>评测数据</strong></td><td><code>eval_datasets</code></td><td>4 个 Golden Dataset（v1/v2/v3/quality_smoke）</td></tr>
+<tr><td><code>eval_dataset_versions</code></td><td>Dataset 版本快照（content_sha256 + snapshot_json）</td></tr>
+
+<tr><td rowspan="4"><strong>评测运行</strong></td><td><code>evaluation_runs</code></td><td>评测运行记录（mode: contract/live-es/agent_e2e + judge 开关 + 门禁）</td></tr>
+<tr><td><code>evaluation_case_results</code></td><td>逐 Case 结果（status + deterministic_metrics + judge_result）</td></tr>
+<tr><td><code>evaluation_turn_results</code></td><td>多轮评测逐 Turn 结果（input/expected/actual + judge + trace）</td></tr>
+<tr><td><code>evaluation_comparisons</code></td><td>A/B 对比（left_run vs right_run + metric_delta + LLM 分析）</td></tr>
+
+<tr><td rowspan="2"><strong>评估器</strong></td><td><code>evaluator_config_versions</code></td><td>LLM Judge 配置（8 维度权重 + case_judge Prompt + comparison Prompt）</td></tr>
+<tr><td><code>experiments</code> / <code>experiment_runs</code> / <code>experiment_case_results</code></td><td>实验管理（hypothesis + config_a vs config_b）</td></tr>
+
+<tr><td rowspan="3"><strong>基准</strong></td><td><code>benchmark_suites</code></td><td>基准套件（type: retrieval/tool_execution/memory/structured_generation）</td></tr>
+<tr><td><code>benchmark_runs</code></td><td>基准运行（git_commit + runtime_snapshot + repeat_count）</td></tr>
+<tr><td><code>benchmark_case_results</code></td><td>逐 Variant × Repeat 结果（ranked_doc_ids + metrics）</td></tr>
+
+<tr><td rowspan="3"><strong>Trace</strong></td><td><code>trace_runs</code></td><td>Trace Run（scope: chat/eval/flywheel/benchmark + session_id + config_version）</td></tr>
+<tr><td><code>trace_spans</code></td><td>Trace Span（parent_span_id 父子关系 + sequence 顺序 + 输入输出摘要）</td></tr>
+<tr><td><code>trace_prompt_bindings</code></td><td>Trace-Prompt 版本绑定（trace_id × prompt_key × prompt_version_id）</td></tr>
+
+<tr><td rowspan="7"><strong>反馈 & 飞轮</strong></td><td><code>message_feedback</code></td><td>用户反馈（rating + reason + question + answer + sources）</td></tr>
+<tr><td><code>event_outbox</code></td><td>事件发件箱（与 feedback 同事务写入；pending → published）</td></tr>
+<tr><td><code>event_inbox</code></td><td>事件收件箱（Kafka 消费去重；processing → processed）</td></tr>
+<tr><td><code>flywheel_analysis_runs</code></td><td>飞轮分析运行（聚类方法 + embedding 模型 + 分析结果）</td></tr>
+<tr><td><code>bad_case_clusters</code></td><td>坏案例簇（cluster_key + title + 代表性 feedback + 分析方法）</td></tr>
+<tr><td><code>qa_candidates</code></td><td>QA 候选（生成答案 + 审核状态 + PII 检查 + 验证状态）</td></tr>
+<tr><td><code>qa_candidate_validations</code> / <code>qa_release_events</code></td><td>QA 验证运行 + 发布事件日志</td></tr>
+
+<tr><td rowspan="2"><strong>其他</strong></td><td><code>ab_assignments</code></td><td>A/B 分桶（user_id × experiment_key → variant）</td></tr>
+<tr><td><code>release_events</code></td><td>配置发布日志（alias + from → to + experiment_run + actor）</td></tr>
+</table>
+
+<p>全部表通过 <code>LabStore.init()</code> 的 <code>CREATE TABLE IF NOT EXISTS</code> 自动创建。SQLite 文件路径由 <code>LAB_DB_PATH</code> 环境变量指定（默认 <code>rag-agent/data/iotrag_control_plane.db</code>）。</p>
+
+<div style="background:var(--accent-bg);border-left:3px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:12px 0;">
+<strong>选型说明：为什么用 SQLite 而不是 MySQL/PostgreSQL</strong><br/>
+① <strong>零配置</strong>：不需额外容器，不占内存，与演示项目的"5 分钟启动"目标一致<br/>
+② <strong>够用</strong>：评测控制面是单机离线操作，无并发写入需求，SQLite 的 WAL 模式足够<br/>
+③ <strong>代码已解耦</strong>：<code>LabStore</code> 接口独立于 SQLite，所有 SQL 为标准语法；需要多实例部署时，迁移到 PostgreSQL 只需改连接字符串并替换 <code>INSERT OR IGNORE</code> → <code>INSERT ... ON CONFLICT DO NOTHING</code>
+</div>
+</div>
+
 <div class="footer"><p>IoTRAG — 项目架构 | <a href="index.html">← 返回目录</a></p></div>
 </main>
 <script>
