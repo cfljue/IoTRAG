@@ -38,6 +38,8 @@ from memory_api import router as memory_router
 from flywheel_api import handle_flywheel_event, router as flywheel_router
 from kafka_events import kafka_flywheel
 from scope_guard import OUT_OF_SCOPE_ANSWER
+from streaming import ThreadedTraceOperation, sse_event as _sse_event
+from streaming import stream_text_chunks as _stream_chunks
 
 
 @asynccontextmanager
@@ -627,16 +629,6 @@ def chat(req: ChatRequest):
 
 # ── Chat (SSE streaming) ──
 
-def _sse_event(event: str, data: dict) -> str:
-    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
-
-
-async def _stream_chunks(text: str, chunk_size: int = 16):
-    """将文本切分为小块并通过 SSE delta 事件推送。"""
-    for i in range(0, len(text), chunk_size):
-        yield _sse_event("delta", {"content": text[i:i + chunk_size]})
-        await asyncio.sleep(0)
-
 
 def _save_sources(session_id: str, sources: list[dict]):
     """保存来源到 companion _sources.json 文件"""
@@ -775,105 +767,70 @@ async def chat_stream(req: ChatRequest):
             yield _sse_event("done", {"session_id": engine.session_id, "run_id": run.run_id, "source_count": 0})
             return
 
+        operation_kwargs: dict = {}
         if is_complex:
-            yield _sse_event("status", {"text": "这个问题涉及多个方面，正在综合检索知识库..."})
-            await asyncio.sleep(0)
-            # Planning, parallel retrieval, reranking and synthesis are
-            # synchronous from this endpoint's perspective. Run them in a
-            # worker and forward every trace transition immediately.
-            loop = asyncio.get_running_loop()
-            trace_queue: asyncio.Queue[dict] = asyncio.Queue()
-            run.add_listener(
-                lambda step: loop.call_soon_threadsafe(trace_queue.put_nowait, step)
-            )
-            result_task = asyncio.create_task(
-                asyncio.to_thread(
-                    engine._react_query,
-                    rewritten,
-                    run,
-                    routed,
-                    req.retrieval_settings.model_dump(),
-                )
-            )
-            while not result_task.done():
-                try:
-                    step = await asyncio.wait_for(trace_queue.get(), timeout=0.1)
-                except asyncio.TimeoutError:
-                    continue
-                yield trace(step)
-            result = await result_task
-            answer = result.get("answer", "")
-            entities = result.get("sources", [])
-            while not trace_queue.empty():
-                yield trace(trace_queue.get_nowait())
-            for step in run.steps:
-                if step["step_id"] not in emitted_steps:
-                    yield trace(step)
-
-            if _is_transient_session(engine.session_id):
-                _promote_transient_engine(engine, req.query)
-            run.session_id = engine.session_id
-
-            engine.persist_turn(req.query, answer, run, summarize=False, user_id=req.user_id)
-            _save_sources(engine.session_id, entities)
-            _schedule_memory_summary(engine)
-
-            yield _sse_event("status", {"text": "正在为您整理答案..."})
-            async for event in _stream_chunks(answer):
-                yield event
-            yield _sse_event("delta", {"content": "", "sources": entities, "intent": intent})
-            yield _sse_event("done", {"session_id": engine.session_id, "run_id": run.run_id, "source_count": len(entities)})
+            status_text = "这个问题涉及多个方面，正在综合检索知识库..."
         else:
             # 简单查询也使用与复杂查询相同的可观测检索流水线，避免
             # Embedding / RRF / Reranker 被封装在一个不可解释的黑盒节点中。
             domain = {"API": "API 参考", "Guide": "操作指南", "FAQ": "常见问题", "Concept": "产品概念"}.get(intent, "知识库")
-            yield _sse_event("status", {"text": f"正在从{domain}文档中查找相关资料..."})
-            await asyncio.sleep(0)
+            status_text = f"正在从{domain}文档中查找相关资料..."
+            operation_kwargs = {
+                "simple_intent": intent,
+                "parent_step_id": route_step_id,
+            }
 
-            loop = asyncio.get_running_loop()
-            trace_queue: asyncio.Queue[dict] = asyncio.Queue()
-            run.add_listener(
-                lambda step: loop.call_soon_threadsafe(trace_queue.put_nowait, step)
-            )
-            result_task = asyncio.create_task(
-                asyncio.to_thread(
-                    engine._react_query,
-                    rewritten,
-                    run,
-                    routed,
-                    req.retrieval_settings.model_dump(),
-                    simple_intent=intent,
-                    parent_step_id=route_step_id,
-                )
-            )
-            while not result_task.done():
-                try:
-                    step = await asyncio.wait_for(trace_queue.get(), timeout=0.1)
-                except asyncio.TimeoutError:
-                    continue
+        yield _sse_event("status", {"text": status_text})
+        await asyncio.sleep(0)
+
+        operation = ThreadedTraceOperation(
+            run,
+            engine._react_query,
+            rewritten,
+            run,
+            routed,
+            req.retrieval_settings.model_dump(),
+            **operation_kwargs,
+        )
+        async for step in operation.stream():
+            yield trace(step)
+
+        result = operation.result
+        answer = result.get("answer", "")
+        entities = result.get("sources", [])
+        for step in run.steps:
+            if step["step_id"] not in emitted_steps:
                 yield trace(step)
-            result = await result_task
-            full_answer = result.get("answer", "")
-            entities = result.get("sources", [])
-            while not trace_queue.empty():
-                yield trace(trace_queue.get_nowait())
-            for step in run.steps:
-                if step["step_id"] not in emitted_steps:
-                    yield trace(step)
 
-            if _is_transient_session(engine.session_id):
-                _promote_transient_engine(engine, req.query)
-            run.session_id = engine.session_id
+        if _is_transient_session(engine.session_id):
+            _promote_transient_engine(engine, req.query)
+        run.session_id = engine.session_id
 
-            engine.persist_turn(req.query, full_answer, run, summarize=False, user_id=req.user_id)
-            _save_sources(engine.session_id, entities)
-            _schedule_memory_summary(engine)
+        engine.persist_turn(
+            req.query,
+            answer,
+            run,
+            summarize=False,
+            user_id=req.user_id,
+        )
+        _save_sources(engine.session_id, entities)
+        _schedule_memory_summary(engine)
 
-            yield _sse_event("status", {"text": "正在为您整理答案..."})
-            async for event in _stream_chunks(full_answer):
-                yield event
-            yield _sse_event("delta", {"content": "", "sources": entities, "intent": intent})
-            yield _sse_event("done", {"session_id": engine.session_id, "run_id": run.run_id, "source_count": len(entities)})
+        yield _sse_event("status", {"text": "正在为您整理答案..."})
+        async for event in _stream_chunks(answer):
+            yield event
+        yield _sse_event(
+            "delta",
+            {"content": "", "sources": entities, "intent": intent},
+        )
+        yield _sse_event(
+            "done",
+            {
+                "session_id": engine.session_id,
+                "run_id": run.run_id,
+                "source_count": len(entities),
+            },
+        )
 
     return StreamingResponse(generate(), media_type="text/event-stream")
 

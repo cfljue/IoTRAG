@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
 
 permissions:
@@ -39,8 +39,14 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -r rag-agent/requirements-dev.txt
       - run: python -m ruff check rag-agent/src rag-agent/tests pre-data/script
-      - run: python -m pytest rag-agent/tests -q
+      - run: python scripts/check_architecture_budgets.py
+      - run: python -m pytest rag-agent/tests -q --cov=rag-agent/src --cov-report=term-missing:skip-covered --cov-report=xml
       - run: python -m compileall -q rag-agent/src pre-data/script
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: coverage.xml
 
   compose:
     runs-on: ubuntu-latest

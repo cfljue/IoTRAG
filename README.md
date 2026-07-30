@@ -104,6 +104,7 @@ compose.vllm.yaml   可选 vLLM 结构化生成叠加配置
 - [知识数据与 Mock 边界](docs/data-pipeline.md)
 - [Trace、评估与数据飞轮](docs/evaluation-and-tracing.md)
 - [开发、测试与贡献](docs/development.md)
+- [代码质量与演进约束](docs/code-quality.md)
 - [GitHub 公开发布检查清单](docs/release-checklist.md)
 - [安全说明](SECURITY.md)
 - [贡献指南](CONTRIBUTING.md)
